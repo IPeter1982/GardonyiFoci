@@ -29,6 +29,10 @@ var origins = (config["Cors:Origins"] ?? "http://localhost:5173")
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+// Enums travel as strings ("Cash", "Revolut") in JSON.
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 var app = builder.Build();
 
@@ -47,6 +51,8 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapMeEndpoints();
+app.MapSessionEndpoints();
+app.MapReportEndpoints();
 
 app.Run();
 

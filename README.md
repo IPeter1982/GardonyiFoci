@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Tests: `cd api && dotnet test`. Web build check: `cd web && npm run build && npm run lint`.
+Tests: `cd api && dotnet test`. The API integration tests run only when `FOCIKASSZA_TEST_DB` is set to a Postgres connection string (e.g. `Host=localhost;Username=postgres;Password=postgres;Database=postgres`); each run creates and drops its own database. Web build check: `cd web && npm run build && npm run lint`.
 
 ## Auth0 setup
 
@@ -71,10 +71,32 @@ One Railway project with three services:
 
    *Generate Domain*, then add that URL to Auth0 (step 2) and to `Cors__Origins`.
 
+## API
+
+All routes need a signed-in user. *Member* = admin or a player whose login an admin approved; *Admin* = organizer. Amounts are whole forints; methods are `"Cash"` or `"Revolut"`. Sessions on or before today (Budapest time) count as played; only played sessions create debt.
+
+| Method & route | Who | What |
+|---|---|---|
+| `GET /api/me` | anyone | Own account, role and link status |
+| `GET /api/players` | anyone | Active roster (for picking your own name) |
+| `GET /api/season` / `PUT /api/season` | member / admin | Current season; change name and base fee |
+| `GET /api/sessions` | member | Season sessions with totals, plus `today` |
+| `POST /api/sessions` | admin | New session (`date`; time defaults to the last session's slot) |
+| `GET /api/sessions/{id}` | member | Session with attendance rows, expected amounts and statuses |
+| `PUT /api/sessions/{id}` | admin | Date, time, `feeOverride` (special session) and `specialReason` |
+| `DELETE /api/sessions/{id}` | admin | Only when no payment is recorded |
+| `POST /api/sessions/{id}/attendance` | admin | Add players (`playerIds`) |
+| `PUT /api/sessions/{id}/attendance/{playerId}` | admin | `paidAmount`, `method`, `customFee` (half/free), `note` |
+| `DELETE /api/sessions/{id}/attendance/{playerId}` | admin | "Nem volt ott"; returns `previous` for undo |
+| `PUT /api/sessions/{id}/attendance` | admin | Replace the whole list (undo) |
+| `POST /api/sessions/{id}/mark-all-paid` | admin | "Mind készpénz"; returns `previous` for undo |
+| `GET /api/summary` | member | Season totals, cash/Revolut split, per-session rows, debtors |
+| `GET /api/players/table` | member | Player × session status table with debts |
+
 ## Roadmap
 
 1. ✅ Skeleton: API + DB + roster seed, Auth0 login, mobile shell with bottom menu, Railway config
-2. Sessions, attendance and payments API (fee, custom fee, debts, summary) with tests
+2. ✅ Sessions, attendance and payments API (fee, custom fee, debts, summary) with tests
 3. Organizer screens from the design: Alkalmak, Alkalom, Összesítő, Játékosok, panels, undo
 4. Facebook "Ott lesz" import with exact / fuzzy / new matching and saved aliases
 5. Player login linking (pick own name → admin approves), admin management, read-only player view
