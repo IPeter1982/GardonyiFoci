@@ -20,7 +20,8 @@ public static class SessionEndpoints
         read.MapGet("/season", async (AppDbContext db, CancellationToken ct) =>
             await CurrentSeason(db, ct) is { } s ? Results.Ok(s.ToDto()) : Results.NotFound());
 
-        admin.MapPut("/season", async (UpdateSeasonRequest req, AppDbContext db, CancellationToken ct) =>
+        // A new base fee applies to future sessions and new ones; played sessions (today included) keep theirs.
+        admin.MapPut("/season", async (UpdateSeasonRequest req, AppDbContext db, TimeProvider time, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(req.Name) || req.BaseFee < 0) return Results.ValidationProblem(new Dictionary<string, string[]>
                 { ["season"] = ["A név nem lehet üres, a díj nem lehet negatív."] });
@@ -28,7 +29,10 @@ public static class SessionEndpoints
             if (s is null) return Results.NotFound();
             s.Name = req.Name.Trim();
             s.BaseFee = req.BaseFee;
+            var today = Clock.Today(time);
             await db.SaveChangesAsync(ct);
+            await db.Sessions.Where(x => x.SeasonId == s.Id && x.Date > today)
+                .ExecuteUpdateAsync(u => u.SetProperty(x => x.BaseFee, req.BaseFee), ct);
             return Results.Ok(s.ToDto());
         });
 
@@ -40,7 +44,7 @@ public static class SessionEndpoints
             var today = Clock.Today(time);
             var sessions = await SeasonSessions(db, season.Id, ct);
             return Results.Ok(new SessionsResponse(season.ToDto(), today,
-                sessions.Select(s => ToListItem(s, season, today)).ToList()));
+                sessions.Select(s => ToListItem(s, today)).ToList()));
         });
 
         read.MapGet("/sessions/{id:int}", async (int id, AppDbContext db, TimeProvider time, CancellationToken ct) =>
@@ -57,7 +61,7 @@ public static class SessionEndpoints
             var end = req.EndTime ?? last?.EndTime ?? DefaultEnd;
             if (end <= start) return Invalid("time", "A vége legyen később, mint a kezdés.");
 
-            var s = new Session { SeasonId = season.Id, Date = req.Date, StartTime = start, EndTime = end };
+            var s = new Session { SeasonId = season.Id, Date = req.Date, StartTime = start, EndTime = end, BaseFee = season.BaseFee };
             db.Sessions.Add(s);
             await db.SaveChangesAsync(ct);
             var loaded = (await LoadSession(db, s.Id, ct))!;
@@ -166,7 +170,7 @@ public static class SessionEndpoints
         {
             var s = await LoadSession(db, id, ct);
             if (s is null) return Results.NotFound();
-            var fee = FeeOf(s, s.Season);
+            var fee = FeeOf(s);
             var previous = s.Attendances.Select(Snapshot).ToList();
             var changed = 0;
             foreach (var a in s.Attendances)

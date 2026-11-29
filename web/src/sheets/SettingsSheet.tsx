@@ -33,7 +33,7 @@ export function SettingsSheet({ season, isAdmin, onClose }: { season: Season; is
               <span style={{ fontSize: 15, fontWeight: 600 }}>Ft</span>
             </span>
             <span className="muted" style={{ fontSize: 14 }}>
-              Minden alkalomra vonatkozik, ahol nincs külön díj beállítva – a korábbiakra is.
+              A következő alkalmakra vonatkozik; a már lezajlott alkalmak díja nem változik.
             </span>
           </label>
           <button

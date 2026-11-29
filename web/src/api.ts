@@ -181,6 +181,7 @@ function useSessionMutation<V, R>(fn: (api: ReturnType<typeof useApi>, v: V) => 
       void qc.invalidateQueries({ queryKey: keys.sessions });
       void qc.invalidateQueries({ queryKey: keys.summary });
       void qc.invalidateQueries({ queryKey: keys.table });
+      void qc.invalidateQueries({ queryKey: keys.players }); // an import can add players
     },
   });
 }
@@ -251,3 +252,33 @@ export const inputOf = (r: AttendanceRow): AttendanceInput => ({
   customFee: r.customFee,
   note: r.note,
 });
+
+// ---- Facebook list import
+
+export type ImportPreviewRow = {
+  fbName: string;
+  kind: 'Match' | 'Fuzzy' | 'New';
+  playerId: number | null;
+  playerName: string | null;
+  alreadyIn: boolean;
+};
+export type ImportPreview = { rows: ImportPreviewRow[]; skipped: number };
+export type ImportResult = { added: number; newPlayers: number; session: SessionDetail };
+
+export const useImportPreview = (sessionId: number, text: string) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['import', sessionId, text],
+    queryFn: () => api<ImportPreview>(`/api/sessions/${sessionId}/import/preview`, { method: 'POST', body: { text } }),
+    enabled: text.trim().length > 0,
+    placeholderData: (prev) => prev,
+    staleTime: 60_000,
+  });
+};
+
+export const useImport = (sessionId: number) =>
+  useSessionMutation(
+    (api, rows: { fbName: string; playerId: number | null }[]) =>
+      api<ImportResult>(`/api/sessions/${sessionId}/import`, { method: 'POST', body: { rows } }),
+    (r) => r.session,
+  );

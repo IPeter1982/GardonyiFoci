@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { inputOf, useMarkAllPaid, useReplaceAttendance, useSession, useUpdateAttendance, type AttendanceRow, type Method, type SessionDetail } from '../api';
 import { BackLink, Bar, ErrorBox, Loading } from '../components/Common';
 import { useToast } from '../components/Toast';
-import { CashIcon, DoubleCheckIcon, PencilIcon, PeopleIcon, PhoneIcon, PlusIcon, StarIcon } from '../icons';
+import { CashIcon, DoubleCheckIcon, DownloadIcon, PencilIcon, PeopleIcon, PhoneIcon, StarIcon } from '../icons';
 import { initials, longDate, money, pct, signed, timeRange } from '../format';
 import { AddPlayersSheet } from '../sheets/AddPlayersSheet';
 import { AttendanceSheet } from '../sheets/AttendanceSheet';
+import { ImportSheet } from '../sheets/ImportSheet';
 import { SessionFeeSheet } from '../sheets/SessionFeeSheet';
 
 type Filter = 'all' | 'due' | 'paid';
-type SheetState = { kind: 'att'; playerId: number } | { kind: 'fee' } | { kind: 'add' } | null;
+type SheetState = { kind: 'att'; playerId: number } | { kind: 'fee' } | { kind: 'add' } | { kind: 'import' } | null;
 
 const isSettled = (r: AttendanceRow) => r.status === 'Paid' || r.status === 'Free';
 
@@ -18,7 +19,9 @@ export function SessionPage({ isAdmin }: { isAdmin: boolean }) {
   const id = Number(useParams().id);
   const q = useSession(id);
   const [filter, setFilter] = useState<Filter>('all');
-  const [sheet, setSheet] = useState<SheetState>(null);
+  // Home's "Névsor a Facebook-eseményből" opens the import right away.
+  const openImport = (useLocation().state as { import?: boolean } | null)?.import;
+  const [sheet, setSheet] = useState<SheetState>(openImport && isAdmin ? { kind: 'import' } : null);
   const update = useUpdateAttendance(id);
   const markAll = useMarkAllPaid(id);
   const replace = useReplaceAttendance(id);
@@ -83,9 +86,9 @@ export function SessionPage({ isAdmin }: { isAdmin: boolean }) {
           <StatsCard s={s} />
           {isAdmin && (
             <div style={{ display: 'flex', gap: 10 }}>
-              <button className="btn secondary-btn" style={{ flex: 1 }} onClick={() => setSheet({ kind: 'add' })}>
-                <PlusIcon size={18} />
-                Névsor
+              <button className="btn secondary-btn" style={{ flex: 1 }} onClick={() => setSheet({ kind: 'import' })}>
+                <DownloadIcon />
+                FB névsor
               </button>
               <button
                 className="btn soft-btn"
@@ -139,12 +142,19 @@ export function SessionPage({ isAdmin }: { isAdmin: boolean }) {
           <span className="empty-icon"><PeopleIcon size={28} /></span>
           <span className="display" style={{ fontSize: 22, color: 'var(--ink)' }}>Még nincs névsor</span>
           <span style={{ fontSize: 15, maxWidth: 280 }}>
-            {isAdmin ? 'Add hozzá, kik jönnek erre az alkalomra.' : 'A szervező még nem állította össze a névsort.'}
+            {isAdmin
+              ? 'Másold ki a Facebook-esemény „Ott lesz” listáját, és a nevek automatikusan párosulnak a játékosokkal.'
+              : 'A szervező még nem állította össze a névsort.'}
           </span>
           {isAdmin && (
-            <button className="btn primary-btn" style={{ marginTop: 4 }} onClick={() => setSheet({ kind: 'add' })}>
-              Névsor összeállítása
-            </button>
+            <>
+              <button className="btn primary-btn" style={{ marginTop: 4 }} onClick={() => setSheet({ kind: 'import' })}>
+                Névsor importálása
+              </button>
+              <button className="btn" style={{ minHeight: 40, color: 'var(--green)', fontWeight: 600 }} onClick={() => setSheet({ kind: 'add' })}>
+                Kézi hozzáadás
+              </button>
+            </>
           )}
         </div>
       )}
@@ -154,6 +164,7 @@ export function SessionPage({ isAdmin }: { isAdmin: boolean }) {
       )}
       {sheet?.kind === 'fee' && <SessionFeeSheet session={s} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'add' && <AddPlayersSheet session={s} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'import' && <ImportSheet session={s} onClose={() => setSheet(null)} onManual={() => setSheet({ kind: 'add' })} />}
     </div>
   );
 }

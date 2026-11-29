@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSessions, useSummary, type SessionListItem } from '../api';
 import { Bar, ErrorBox, Loading } from '../components/Common';
-import { BallIcon, ChevronIcon, GearIcon, PlusIcon } from '../icons';
+import { BallIcon, ChevronIcon, DownloadIcon, GearIcon, PlusIcon } from '../icons';
 import { dayOf, longDate, money, monthOf, pct, signed, timeRange, weekdayOf } from '../format';
 import { NewSessionSheet } from '../sheets/NewSessionSheet';
 import { SettingsSheet } from '../sheets/SettingsSheet';
@@ -78,9 +78,15 @@ export function HomePage({ isAdmin }: { isAdmin: boolean }) {
             <span className="muted" style={{ fontSize: 15 }}>Még nincs kiírva a következő alkalom.</span>
           )}
         </div>
-        {next && (
+        {next && next.totals.headcount === 0 && isAdmin && (
+          <button className="btn primary-btn" onClick={() => nav(`/alkalom/${next.id}`, { state: { import: true } })}>
+            <DownloadIcon size={20} />
+            Névsor a Facebook-eseményből
+          </button>
+        )}
+        {next && (next.totals.headcount > 0 || !isAdmin) && (
           <button className="btn soft-btn" onClick={() => nav(`/alkalom/${next.id}`)}>
-            {next.totals.headcount ? 'Befizetések kezelése' : 'Névsor összeállítása'}
+            {isAdmin ? 'Befizetések kezelése' : 'Megnyitás'}
             <ChevronIcon />
           </button>
         )}

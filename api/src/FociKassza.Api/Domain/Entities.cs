@@ -38,6 +38,11 @@ public class Session
     public DateOnly Date { get; set; }
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
+    /// <summary>
+    /// The season base fee captured when the session was created (and refreshed while it is still upcoming),
+    /// so changing the base fee never rewrites sessions that were already played.
+    /// </summary>
+    public int BaseFee { get; set; }
     /// <summary>Overrides the season base fee for this session (a "special" session) when set.</summary>
     public int? FeeOverride { get; set; }
     public string SpecialReason { get; set; } = "";

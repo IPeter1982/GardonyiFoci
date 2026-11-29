@@ -103,6 +103,14 @@ public class SessionApiTests
         Assert.Equal(p3, table.Rows[0].PlayerId);
         Assert.Equal("Absent", table.Rows.Single(r => r.PlayerId == players[10].Id).Cells[0].Status);
 
+        // Changing the base fee only touches future sessions; played ones keep theirs.
+        await Read<SeasonDto>(await admin.PutAsJsonAsync("/api/season", new { name = "2026 ősz", baseFee = 3000 }));
+        var later = await Read<SessionDetail>(await admin.GetAsync($"/api/sessions/{future.Id}"));
+        Assert.Equal(3000, later.Fee);
+        var played = await Read<SessionDetail>(await admin.GetAsync($"/api/sessions/{s.Id}"));
+        Assert.Equal(2000, played.BaseFee);
+        Assert.Equal(2500, played.Fee);   // its special fee is untouched too
+
         // Sessions with payments can't be deleted; empty ones can.
         Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync($"/api/sessions/{s.Id}")).StatusCode);
         await admin.DeleteAsync($"/api/sessions/{future.Id}/attendance/{p1}");

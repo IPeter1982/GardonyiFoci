@@ -66,6 +66,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapMeEndpoints();
 app.MapSessionEndpoints();
 app.MapReportEndpoints();
+app.MapImportEndpoints();
 
 app.Run();
 

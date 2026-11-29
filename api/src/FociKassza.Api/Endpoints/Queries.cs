@@ -18,10 +18,10 @@ public static class Queries
 
     public static Line ToLine(this Attendance a) => new(a.PlayerId, a.PaidAmount, a.Method, a.CustomFee);
 
-    public static int FeeOf(Session s, Season season) => Ledger.SessionFee(season.BaseFee, s.FeeOverride);
+    public static int FeeOf(Session s) => Ledger.SessionFee(s.BaseFee, s.FeeOverride);
 
-    public static SessionTotals TotalsOf(Session s, Season season) =>
-        Ledger.Totals(s.Attendances.Select(ToLine), FeeOf(s, season));
+    public static SessionTotals TotalsOf(Session s) =>
+        Ledger.Totals(s.Attendances.Select(ToLine), FeeOf(s));
 
     /// <summary>Loads the season's sessions with attendance (and player names), ordered by date.</summary>
     public static Task<List<Session>> SeasonSessions(AppDbContext db, int seasonId, CancellationToken ct) =>
@@ -37,13 +37,13 @@ public static class Queries
             .AsSplitQuery()
             .SingleOrDefaultAsync(s => s.Id == id, ct);
 
-    public static SessionListItem ToListItem(Session s, Season season, DateOnly today) => new(
-        s.Id, s.Date, s.StartTime, s.EndTime, FeeOf(s, season), s.FeeOverride is not null, s.SpecialReason,
-        s.Date <= today, TotalsDto.From(TotalsOf(s, season)));
+    public static SessionListItem ToListItem(Session s, DateOnly today) => new(
+        s.Id, s.Date, s.StartTime, s.EndTime, FeeOf(s), s.FeeOverride is not null, s.SpecialReason,
+        s.Date <= today, TotalsDto.From(TotalsOf(s)));
 
     public static SessionDetail ToDetail(Session s, DateOnly today)
     {
-        var fee = FeeOf(s, s.Season);
+        var fee = FeeOf(s);
         var rows = s.Attendances
             .OrderBy(a => a.Player.Name, HungarianOrder)
             .Select(a =>
@@ -53,8 +53,8 @@ public static class Queries
                     Ledger.Expected(l, fee), Ledger.Status(l, fee).ToString(), a.Note);
             })
             .ToList();
-        return new SessionDetail(s.Id, s.Date, s.StartTime, s.EndTime, s.Season.BaseFee, fee, s.FeeOverride,
-            s.FeeOverride is not null, s.SpecialReason, s.Date <= today, TotalsDto.From(TotalsOf(s, s.Season)), rows);
+        return new SessionDetail(s.Id, s.Date, s.StartTime, s.EndTime, s.BaseFee, fee, s.FeeOverride,
+            s.FeeOverride is not null, s.SpecialReason, s.Date <= today, TotalsDto.From(TotalsOf(s)), rows);
     }
 
     public static AttendanceSnapshotRow Snapshot(Attendance a) =>

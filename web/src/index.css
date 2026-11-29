@@ -177,3 +177,13 @@ a { color: var(--green); }
 .dot-absent { width: 6px; height: 6px; background: #b9c3bb; }
 .legend > .dot { width: 14px; height: 14px; border-radius: 50%; }
 .legend > .dot-absent { width: 6px; height: 6px; }
+
+/* ---- Facebook import */
+.steps { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #3a463f; }
+.text-area { border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 15px; color: var(--ink); resize: vertical; outline: none; width: 100%; line-height: 1.4; background: var(--surface); }
+.imp-row { display: flex; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid #eef1ee; }
+.imp-btn { min-height: 40px; min-width: 96px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; flex-shrink: 0; }
+.imp-btn.on-green { border-color: var(--green); background: var(--green); color: #fff; }
+.imp-btn.on-blue { border-color: var(--blue); background: var(--blue); color: #fff; }
+.imp-btn.ask { border-color: var(--orange-line); background: var(--orange-soft); color: var(--orange); }
+.imp-btn.locked { border-color: var(--line); background: var(--bg); color: var(--muted); opacity: 1; }

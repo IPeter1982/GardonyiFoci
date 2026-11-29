@@ -6,7 +6,7 @@ import { initials, longDate } from '../format';
 
 const fold = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** Pick who came. (Phase 4 adds pasting the Facebook "Ott lesz" list here.) */
+/** Pick who came by hand (the Facebook import is in ImportSheet). */
 export function AddPlayersSheet({ session, onClose }: { session: SessionDetail; onClose: () => void }) {
   const players = usePlayers();
   const add = useAddAttendees(session.id);

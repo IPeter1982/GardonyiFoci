@@ -25,7 +25,7 @@ public static class ReportEndpoints
             var rows = new List<SummarySessionRow>();
             foreach (var s in played)
             {
-                var t = TotalsOf(s, season);
+                var t = TotalsOf(s);
                 rows.Add(new SummarySessionRow(s.Id, s.Date, s.FeeOverride is not null, TotalsDto.From(t)));
                 total = new SessionTotals(total.Expected + t.Expected, total.Paid + t.Paid,
                     total.PaidCount + t.PaidCount, total.DueCount + t.DueCount, total.Headcount + t.Headcount,
@@ -33,7 +33,7 @@ public static class ReportEndpoints
             }
 
             var debtors = lines
-                .Select(x => (x.s, x.a, owed: Ledger.Owed(x.a.ToLine(), FeeOf(x.s, season))))
+                .Select(x => (x.s, x.a, owed: Ledger.Owed(x.a.ToLine(), FeeOf(x.s))))
                 .Where(x => x.owed > 0)
                 .GroupBy(x => x.a.PlayerId)
                 .Select(g => new DebtorRow(g.Key, g.First().a.Player.Name, g.Sum(x => x.owed),
@@ -62,7 +62,7 @@ public static class ReportEndpoints
                     var a = s.Attendances.SingleOrDefault(x => x.PlayerId == p.Id);
                     if (a is null) return new TableCell(s.Id, "Absent", null);
                     attended++;
-                    var fee = FeeOf(s, season);
+                    var fee = FeeOf(s);
                     owed += Ledger.Owed(a.ToLine(), fee);
                     return new TableCell(s.Id, Ledger.Status(a.ToLine(), fee).ToString(),
                         (a.PaidAmount ?? 0) > 0 ? a.Method?.ToString() : null);

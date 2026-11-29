@@ -50,3 +50,12 @@ public record TableColumn(int SessionId, DateOnly Date);
 public record TableCell(int SessionId, string Status, string? Method);
 public record TableRow(int PlayerId, string Name, int Attended, int Owed, List<TableCell> Cells);
 public record PlayerTableResponse(List<TableColumn> Columns, List<TableRow> Rows);
+
+public record ImportPreviewRequest(string Text);
+public record ImportPreviewRow(string FbName, string Kind, int? PlayerId, string? PlayerName, bool AlreadyIn);
+public record ImportPreviewResponse(List<ImportPreviewRow> Rows, int Skipped);
+
+/// <summary>One confirmed name: PlayerId null means "create a new player called FbName".</summary>
+public record ImportRow(string FbName, int? PlayerId);
+public record ImportRequest(List<ImportRow> Rows);
+public record ImportResponse(int Added, int NewPlayers, SessionDetail Session);
