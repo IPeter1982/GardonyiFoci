@@ -4,9 +4,15 @@ import { BackIcon } from '../icons';
 
 export const Loading = () => <div className="muted" style={{ padding: 24, textAlign: 'center' }}>Betöltés…</div>;
 
+const describe = (error: unknown) => {
+  const msg = error instanceof Error ? error.message : String(error);
+  // fetch() network failures: offline, or the API is down.
+  return /failed to fetch|networkerror|load failed/i.test(msg) ? 'nem érem el a szervert (nincs internet, vagy a szerver nem fut).' : msg;
+};
+
 export const ErrorBox = ({ error }: { error: unknown }) => (
   <div className="card error" role="alert">
-    Nem sikerült betölteni: {error instanceof Error ? error.message : String(error)}
+    Nem sikerült betölteni: {describe(error)}
   </div>
 );
 

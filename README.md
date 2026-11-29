@@ -37,10 +37,12 @@ npm run dev
 
 Tests: `cd api && dotnet test`. The API integration tests run only when `FOCIKASSZA_TEST_DB` is set to a Postgres connection string (e.g. `Host=localhost;Username=postgres;Password=postgres;Database=postgres`); each run creates and drops its own database. Web build check: `cd web && npm run build && npm run lint`.
 
+**First deploy: follow [docs/DEPLOY.md](docs/DEPLOY.md) step by step.** The sections below are the short reference.
+
 ## Auth0 setup
 
 1. **APIs → Create API.** Name `Focikassza API`, identifier `https://api.focikassza` (this is the audience), signing RS256.
-2. **Applications → Create Application → Single Page Application.** In its settings add both `http://localhost:5173` and the Railway web URL (e.g. `https://focikassza-web.up.railway.app`) to *Allowed Callback URLs*, *Allowed Logout URLs* and *Allowed Web Origins*. Under *Refresh Token Rotation* turn rotation on.
+2. **Applications → Create Application → Single Page Application.** In its settings add both `http://localhost:5173` and the Railway web URL (e.g. `https://focikassza-web.up.railway.app`) to *Allowed Callback URLs*, *Allowed Logout URLs* and *Allowed Web Origins*. Under *Refresh Token Rotation* turn rotation on, and on the API enable *Allow Offline Access*.
 3. **Authentication → Social.** Enable *Google* and *Facebook* and switch them on for this application. Auth0's built-in dev keys work for testing only; for real use create your own Google OAuth client and Meta app and paste their keys.
 4. **Actions → Library → Create Action (Login / Post Login)**, then add it to the Login flow. The API uses these claims to know who signed in and to make the first admin:
 
@@ -109,4 +111,4 @@ All routes need a signed-in user. *Member* = admin or a player whose login an ad
 3. ✅ Organizer screens from the design: Alkalmak, Alkalom, Összesítő, Játékosok, panels, undo
 4. ✅ Facebook "Ott lesz" import with exact / fuzzy / new matching and saved aliases
 5. ✅ Player login linking (pick own name → admin approves), admin management, read-only player view
-6. PWA install, real-phone testing
+6. ✅ Installable app (PWA: manifest, icons, service worker), production Docker images checked, deploy guide

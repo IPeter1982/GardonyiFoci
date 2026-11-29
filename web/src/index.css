@@ -200,3 +200,4 @@ a { color: var(--green); }
 .toggle:checked::after { left: 21px; }
 .small-btn { min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
 .ptable tr.me-row td, .ptable tr.me-row .sticky-col, .ptable tr.me-row .owed-col { background: #f3f8f4; }
+.offline-bar { position: sticky; top: 0; z-index: 15; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; text-align: center; padding: calc(6px + env(safe-area-inset-top)) 12px 6px; }

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useMe } from './api';
 import { useAuth } from './auth';
 import { BottomNav } from './components/BottomNav';
@@ -34,8 +34,30 @@ function ScrollToTop() {
   return null;
 }
 
+const subscribeOnline = (cb: () => void) => {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => {
+    window.removeEventListener('online', cb);
+    window.removeEventListener('offline', cb);
+  };
+};
+const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine);
+
+function OfflineNotice() {
+  return <div className="offline-bar" role="status">Nincs internetkapcsolat – a változások nem mentődnek.</div>;
+}
+
 function SignedIn() {
   const me = useMe();
+  const online = useOnline();
+  if (!online && !me.data)
+    return (
+      <main className="center-screen">
+        <div className="display" style={{ fontSize: 26 }}>Nincs internetkapcsolat</div>
+        <p className="muted" style={{ margin: 0 }}>A Focikassza friss adatokat mutat, ezért internet kell hozzá. Próbáld újra, ha visszajött a net.</p>
+      </main>
+    );
   if (me.error) return <main className="center-screen"><ErrorBox error={me.error} /></main>;
   if (!me.data) return <main className="center-screen muted">Betöltés…</main>;
 
@@ -44,6 +66,7 @@ function SignedIn() {
 
   return (
     <div className="app">
+      {!online && <OfflineNotice />}
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage me={me.data} isAdmin={isAdmin} />} />

@@ -16,6 +16,11 @@ const queryClient = new QueryClient({
   },
 });
 
+// Installable app + fast start. Only in production builds, so local development never serves stale files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 const root = createRoot(document.getElementById('root')!);
 
 if (!isConfigured) {
