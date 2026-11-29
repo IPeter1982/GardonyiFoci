@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Focikassza</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2F4F1}
+a{color:#1B6B3F}a:hover{color:#0E3321}
+.btn{appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;color:inherit;padding:0;margin:0;cursor:pointer;text-align:left;box-sizing:border-box}
+.btn:disabled{cursor:default;opacity:.55}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2457A6;outline-offset:2px}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F4F1; font-family: 'Barlow', system-ui, sans-serif; color: #142019; display: flex; flex-direction: column">
+
+<div class="scroll" ref="{{scrollRef}}" style="flex: 1; min-height: 0; overflow-y: auto">
+
+<!-- ============ ALKALMAK (HOME) ============ -->
+<sc-if value="{{showHome}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <span style="width: 40px; height: 40px; border-radius: 12px; background: #0E3321; color: #B9F07A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"></path><path d="M12 3v4.5M15.3 9.9l4.3-1.4M14 13.8l2.6 3.6M10 13.8l-2.6 3.6M8.7 9.9L4.4 8.5"></path></svg>
+    </span>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; line-height: 1">Focikassza</span>
+      <span style="font-size: 14px; color: #5B675F; margin-top: 2px">Csütörtöki foci · 2026 ősz</span>
+    </div>
+  </div>
+
+  <button class="btn" onClick="{{goSummary}}" aria-label="Szezon összesítő megnyitása" style="width: 100%; background: #0E3321; color: #FFFFFF; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+    <span style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #B9F07A">Befizetve a szezonban</span>
+      <span style="font-size: 13px; color: #C8D6CC">{{seasonPctText}}</span>
+    </span>
+    <span style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 44px; line-height: 1">{{kPaid}}</span>
+      <span style="font-size: 15px; color: #C8D6CC">/ {{kExp}} elvárt</span>
+    </span>
+    <span style="display: block; width: 100%; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.16); overflow: hidden">
+      <span style="display: block; height: 100%; width: {{kPct}}%; background: #B9F07A; border-radius: 4px"></span>
+    </span>
+    <span style="display: flex; gap: 10px; width: 100%">
+      <span style="flex: 1; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #C8D6CC">Eltérés</span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; color: {{kDiffDarkColor}}">{{kDiff}}</span>
+      </span>
+      <span style="flex: 1; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #C8D6CC">Tartozók</span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px">{{debtorsCountText}}</span>
+      </span>
+    </span>
+  </button>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1B6B3F">Következő alkalom</span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1">{{nextTitle}}</span>
+      <span style="font-size: 14px; color: #5B675F">{{nextMeta}}</span>
+    </div>
+    <sc-if value="{{nextEmpty}}" hint-placeholder-val="{{ true }}">
+      <button class="btn" onClick="{{openNextImport}}" style="width: 100%; min-height: 52px; border-radius: 14px; background: #1B6B3F; color: #FFFFFF; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path></svg>
+        Névsor a Facebook-eseményből
+      </button>
+    </sc-if>
+    <sc-if value="{{nextHas}}" hint-placeholder-val="{{ false }}">
+      <button class="btn" onClick="{{openNext}}" style="width: 100%; min-height: 52px; border-radius: 14px; background: #E3F0E7; color: #1B6B3F; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        Befizetések kezelése
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px">
+    <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px">Lezajlott alkalmak</h2>
+    <span style="font-size: 14px; color: #5B675F">{{pastCountText}}</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{pastList}}" as="s" hint-placeholder-count="5">
+      <button class="btn" onClick="{{s.open}}" style="width: 100%; background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 16px; padding: 12px 14px 12px 10px; display: flex; align-items: center; gap: 12px; min-height: 76px">
+        <span style="width: 52px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1">{{s.day}}</span>
+          <span style="font-size: 13px; color: #5B675F; font-weight: 600">{{s.mon}}</span>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600">
+            {{s.meta}}
+            <sc-if value="{{s.isSpecial}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #2457A6; background: #E4ECF8; border-radius: 6px; padding: 2px 6px">Különleges</span>
+            </sc-if>
+          </span>
+          <span style="display: block; height: 6px; border-radius: 3px; background: #E9EDE9; overflow: hidden">
+            <span style="display: block; height: 100%; width: {{s.pct}}%; background: {{s.barColor}}; border-radius: 3px"></span>
+          </span>
+          <span style="font-size: 13px; color: #5B675F">{{s.paidText}}</span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0">
+          <sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}">
+            <span style="font-size: 13px; font-weight: 700; color: #1B6B3F; background: #E3F0E7; border-radius: 999px; padding: 4px 10px">Rendben</span>
+          </sc-if>
+          <sc-if value="{{s.notOk}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; font-weight: 700; color: #A9500F; background: #FBEADB; border-radius: 999px; padding: 4px 10px; white-space: nowrap">{{s.diffText}}</span>
+          </sc-if>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ ALKALOM RÉSZLETEI ============ -->
+<sc-if value="{{showSession}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 8px 16px 28px; display: flex; flex-direction: column; gap: 14px">
+  <button class="btn" onClick="{{goHome}}" style="align-self: flex-start; display: flex; align-items: center; gap: 2px; color: #1B6B3F; font-weight: 600; font-size: 16px; min-height: 44px; padding-right: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    Alkalmak
+  </button>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: -6px">
+    <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.05">{{sTitle}}</h1>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <span style="font-size: 15px; color: #5B675F">{{sMeta}}</span>
+      <button class="btn" onClick="{{openFee}}" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #CBD3CC; font-size: 14px; font-weight: 600; min-height: 36px">
+        Díj: {{sFee}}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <sc-if value="{{sIsSpecial}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; align-items: center; gap: 10px; background: #E4ECF8; color: #1C467F; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"></path></svg>
+      <span>{{sSpecialLine}}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sHasAtt}}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 8px">
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 13px; color: #5B675F">Befizetve</span>
+          <span style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1">{{sPaid}}</span>
+            <span style="font-size: 14px; color: #5B675F">/ {{sExp}}</span>
+          </span>
+        </div>
+        <span style="font-size: 14px; font-weight: 700; color: {{sDiffColor}}; background: {{sDiffBg}}; border-radius: 999px; padding: 4px 10px; white-space: nowrap">{{sDiff}}</span>
+      </div>
+      <span style="display: block; height: 8px; border-radius: 4px; background: #E9EDE9; overflow: hidden">
+        <span style="display: block; height: 100%; width: {{sPct}}%; background: #1B6B3F; border-radius: 4px"></span>
+      </span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span style="font-size: 14px; color: #5B675F">{{sCounts}}</span>
+        <span style="display: flex; gap: 6px">
+          <span style="font-size: 12px; font-weight: 700; color: #1B6B3F; background: #E3F0E7; border-radius: 999px; padding: 3px 8px; white-space: nowrap">Kp {{sCash}}</span>
+          <span style="font-size: 12px; font-weight: 700; color: #1C467F; background: #E4ECF8; border-radius: 999px; padding: 3px 8px; white-space: nowrap">Revolut {{sRev}}</span>
+        </span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px">
+      <button class="btn" onClick="{{openImport}}" style="flex: 1; min-height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #CBD3CC; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path></svg>
+        FB névsor
+      </button>
+      <button class="btn" onClick="{{markAll}}" disabled="{{markAllDisabled}}" style="flex: 1; min-height: 48px; border-radius: 12px; background: #E3F0E7; color: #1B6B3F; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5l4 4L15 7.5M10 16.5l1 1L21 7.5"></path></svg>
+        Mind készpénz
+      </button>
+    </div>
+
+    <div role="group" aria-label="Szűrés" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #E6EAE6; border-radius: 12px; padding: 4px">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+        <button class="btn" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="min-height: 40px; border-radius: 9px; background: {{f.bg}}; color: {{f.fg}}; font-weight: 600; font-size: 14px; text-align: center; box-shadow: {{f.shadow}}">{{f.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+        <div style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 14px; padding: 6px 6px 6px 10px; min-height: 66px; box-sizing: border-box">
+          <button class="btn" onClick="{{r.open}}" aria-label="{{r.openLabel}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px">
+            <span style="width: 38px; height: 38px; border-radius: 50%; background: {{r.avBg}}; color: {{r.avFg}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0">{{r.initials}}</span>
+            <span style="min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+              <span style="font-size: 13px; color: {{r.subColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.sub}}</span>
+            </span>
+          </button>
+          <button class="btn" onClick="{{r.payCash}}" aria-label="{{r.cashLabel}}" aria-pressed="{{r.cashOn}}" style="width: 60px; height: 54px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex-shrink: 0; background: {{r.cBg}}; border: 2px solid {{r.cBorder}}; color: {{r.cFg}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9.5v5M18 9.5v5"></path></svg>
+            <span style="font-size: 11px; font-weight: 700; line-height: 1.1">Kp</span>
+          </button>
+          <button class="btn" onClick="{{r.payRev}}" aria-label="{{r.revLabel}}" aria-pressed="{{r.revOn}}" style="width: 60px; height: 54px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex-shrink: 0; background: {{r.rBg}}; border: 2px solid {{r.rBorder}}; color: {{r.rFg}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M10.5 18h3"></path></svg>
+            <span style="font-size: 11px; font-weight: 700; line-height: 1.1">Revolut</span>
+          </button>
+        </div>
+      </sc-for>
+      <sc-if value="{{rowsEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="text-align: center; padding: 28px 12px; color: #5B675F; font-size: 15px; background: #FFFFFF; border: 1px dashed #CBD3CC; border-radius: 14px">{{rowsEmptyText}}</div>
+      </sc-if>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #5B675F; text-align: center">Koppints a Kp vagy Revolut gombra a fizetés jelöléséhez (újra koppintva visszavonod), a névre az egyedi összeghez.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{sNoAtt}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border: 1px dashed #CBD3CC; border-radius: 18px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span style="width: 56px; height: 56px; border-radius: 50%; background: #E3F0E7; color: #1B6B3F; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>
+      </span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px">Még nincs névsor</span>
+      <span style="font-size: 15px; color: #5B675F; max-width: 280px">Másold ki a Facebook-esemény „Ott lesz” listáját, és a nevek automatikusan párosulnak a játékosokkal.</span>
+      <button class="btn" onClick="{{openImport}}" style="width: 100%; min-height: 52px; border-radius: 14px; background: #1B6B3F; color: #FFFFFF; font-weight: 600; font-size: 16px; text-align: center; margin-top: 4px">Névsor importálása</button>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ ÖSSZESÍTŐ ============ -->
+<sc-if value="{{showSummary}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.05">Összesítő</h1>
+    <span style="font-size: 15px; color: #5B675F">{{summarySub}}</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B675F; font-weight: 600">Elvárt</span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.1">{{kExp}}</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B675F; font-weight: 600">Befizetve</span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.1; color: #1B6B3F">{{kPaid}}</span>
+    </div>
+    <div style="background: {{kDiffBg}}; border: 1px solid {{kDiffBorder}}; border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: {{kDiffColor}}; font-weight: 600">Eltérés</span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.1; color: {{kDiffColor}}">{{kDiff}}</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px">Fizetési mód szerint</h2>
+    <span style="display: flex; width: 100%; height: 10px; border-radius: 5px; background: #F0F2F0; overflow: hidden">
+      <span style="display: block; height: 100%; width: {{cashPct}}%; background: #1B6B3F"></span>
+      <span style="display: block; height: 100%; width: {{revPct}}%; background: #2457A6"></span>
+    </span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #E3F0E7; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #1B6B3F">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9.5v5M18 9.5v5"></path></svg>
+          Készpénz
+        </span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #0E3321">{{totCash}}</span>
+        <span style="font-size: 12px; color: #3A463F">{{cashSub}}</span>
+      </div>
+      <div style="background: #E4ECF8; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #1C467F">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M10.5 18h3"></path></svg>
+          Revolut
+        </span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #12305A">{{totRev}}</span>
+        <span style="font-size: 12px; color: #2E3E55">{{revSub}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px">Alkalmanként</h2>
+      <span style="display: flex; gap: 12px; font-size: 12px; color: #5B675F">
+        <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1B6B3F; display: block"></span>befizetve</span>
+        <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #F2C9A6; display: block"></span>hiány</span>
+      </span>
+    </div>
+    <sc-for list="{{sumRows}}" as="r" hint-placeholder-count="5">
+      <button class="btn" onClick="{{r.open}}" style="width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 4px 0; min-height: 56px">
+        <span style="display: flex; justify-content: space-between; align-items: baseline; width: 100%; gap: 8px">
+          <span style="font-weight: 600; font-size: 15px">{{r.label}} <span style="font-weight: 500; color: #5B675F">· {{r.head}}</span></span>
+          <span style="font-weight: 700; font-size: 14px; color: {{r.diffColor}}; white-space: nowrap">{{r.diffText}}</span>
+        </span>
+        <span style="display: block; width: 100%; height: 10px; border-radius: 5px; background: #F0F2F0; overflow: hidden">
+          <span style="display: block; height: 100%; width: {{r.expPct}}%; background: {{r.gapColor}}; border-radius: 5px; overflow: hidden">
+            <span style="display: block; height: 100%; width: {{r.fillPct}}%; background: #1B6B3F"></span>
+          </span>
+        </span>
+        <span style="font-size: 13px; color: #5B675F">{{r.amounts}}</span>
+      </button>
+    </sc-for>
+    <div style="border-top: 1px solid #E1E6E1; padding-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+      <span style="font-weight: 700; font-size: 15px">Összesen</span>
+      <span style="font-size: 14px; color: #5B675F">{{kPaid}} / {{kExp}}</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 21px">Tartozások</h2>
+      <span style="font-size: 14px; color: #5B675F">{{debtorsCountText}}</span>
+    </div>
+    <sc-for list="{{debtors}}" as="d" hint-placeholder-count="5">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+        <span style="width: 36px; height: 36px; border-radius: 50%; background: #FBEADB; color: #A9500F; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0">{{d.initials}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-weight: 600; font-size: 15px">{{d.name}}</span>
+          <span style="font-size: 13px; color: #5B675F">{{d.where}}</span>
+        </span>
+        <span style="font-weight: 700; font-size: 15px; color: #A9500F; white-space: nowrap">{{d.owed}}</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{noDebtors}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 15px; color: #5B675F; text-align: center; padding: 12px 0">Senkinek nincs tartozása.</span>
+    </sc-if>
+    <button class="btn" onClick="{{copyDebtors}}" disabled="{{noDebtors}}" style="width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid #CBD3CC; background: #FFFFFF; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4V2.5h6V4"></path></svg>
+      Lista másolása a csoportba
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ JÁTÉKOSOK ============ -->
+<sc-if value="{{showPlayers}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.05">Játékosok</h1>
+    <span style="font-size: 15px; color: #5B675F">{{playersSub}}</span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #5B675F">
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1B6B3F; display: block"></span>fizetett</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #FBEADB; border: 2px solid #D9772F; box-sizing: border-box; display: block"></span>hátralék</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #F2C9A6; display: block"></span>részben</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B9C3BB; display: block; margin: 0 4px"></span>nem volt ott</span>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E1; border-radius: 18px; padding: 6px 12px 8px">
+    <div style="display: flex; align-items: center; gap: 4px; min-height: 36px; border-bottom: 1px solid #E1E6E1">
+      <span style="flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #5B675F">Név</span>
+      <sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+        <span style="width: 28px; text-align: center; font-size: 10px; font-weight: 600; color: #5B675F; flex-shrink: 0">{{c.label}}</span>
+      </sc-for>
+      <span style="width: 70px; text-align: right; font-size: 12px; font-weight: 600; color: #5B675F; flex-shrink: 0">Tartozás</span>
+    </div>
+    <sc-for list="{{plRows}}" as="p" hint-placeholder-count="10">
+      <div style="display: flex; align-items: center; gap: 4px; min-height: 46px; border-bottom: 1px solid #EEF1EE">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+          <span style="font-size: 12px; color: #5B675F">{{p.attText}}</span>
+        </span>
+        <sc-for list="{{p.cells}}" as="c" hint-placeholder-count="5">
+          <span title="{{c.title}}" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <sc-if value="{{c.paid}}" hint-placeholder-val="{{ true }}"><span style="width: 16px; height: 16px; border-radius: 50%; background: #1B6B3F; display: block"></span></sc-if>
+            <sc-if value="{{c.due}}" hint-placeholder-val="{{ false }}"><span style="width: 16px; height: 16px; border-radius: 50%; background: #FBEADB; border: 2px solid #D9772F; box-sizing: border-box; display: block"></span></sc-if>
+            <sc-if value="{{c.part}}" hint-placeholder-val="{{ false }}"><span style="width: 16px; height: 16px; border-radius: 50%; background: #F2C9A6; display: block"></span></sc-if>
+            <sc-if value="{{c.absent}}" hint-placeholder-val="{{ false }}"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B9C3BB; display: block"></span></sc-if>
+          </span>
+        </sc-for>
+        <span style="width: 70px; text-align: right; font-size: 14px; font-weight: 700; color: {{p.owedColor}}; flex-shrink: 0; white-space: nowrap">{{p.owedText}}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+</div>
+
+<!-- ============ ALSÓ MENÜ ============ -->
+<nav aria-label="Fő navigáció" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border-top: 1px solid #E1E6E1; padding: 6px 10px 16px">
+  <button class="btn" onClick="{{goHome}}" aria-current="{{tabHomeCurrent}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; color: {{tabHomeColor}}; font-size: 12px; font-weight: 600">
+    <span style="width: 52px; height: 30px; border-radius: 15px; background: {{tabHomeBg}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+    </span>
+    Alkalmak
+  </button>
+  <button class="btn" onClick="{{goSummary}}" aria-current="{{tabSumCurrent}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; color: {{tabSumColor}}; font-size: 12px; font-weight: 600">
+    <span style="width: 52px; height: 30px; border-radius: 15px; background: {{tabSumBg}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"></path></svg>
+    </span>
+    Összesítő
+  </button>
+  <button class="btn" onClick="{{goPlayers}}" aria-current="{{tabPlCurrent}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; color: {{tabPlColor}}; font-size: 12px; font-weight: 600">
+    <span style="width: 52px; height: 30px; border-radius: 15px; background: {{tabPlBg}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>
+    </span>
+    Játékosok
+  </button>
+</nav>
+
+<!-- ============ ALSÓ PANELEK ============ -->
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end">
+  <button class="btn" onClick="{{closeSheet}}" aria-label="Panel bezárása" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8, 22, 14, 0.5)"></button>
+  <div role="dialog" aria-modal="true" aria-label="{{sheetLabel}}" style="position: relative; background: #FFFFFF; border-radius: 24px 24px 0 0; max-height: 90%; display: flex; flex-direction: column; box-shadow: 0 -8px 32px rgba(0,0,0,0.18)">
+    <span style="display: block; width: 40px; height: 5px; border-radius: 3px; background: #CBD3CC; margin: 10px auto 6px; flex-shrink: 0"></span>
+
+    <!-- Játékos az alkalmon -->
+    <sc-if value="{{sheetAtt}}" hint-placeholder-val="{{ true }}">
+    <div class="scroll" style="overflow-y: auto; padding: 6px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">{{aName}}</span>
+        <span style="font-size: 15px; color: #5B675F">{{aSubtitle}}</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5B675F">Befizetés</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{aPayOpts}}" as="o" hint-placeholder-count="3">
+            <button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 54px; border-radius: 14px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 600; font-size: 15px; text-align: center; padding: 6px 8px">{{o.label}}</button>
+          </sc-for>
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; border: 1px solid #CBD3CC; border-radius: 14px; padding: 0 16px; min-height: 54px">
+          <span style="font-size: 15px; color: #5B675F; white-space: nowrap">Egyedi összeg</span>
+          <input type="text" inputmode="numeric" placeholder="0" value="{{aPaidValue}}" onChange="{{onPaidInput}}" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 20px; font-weight: 700; text-align: right; background: transparent; color: #142019">
+          <span style="font-size: 15px; font-weight: 600">Ft</span>
+        </label>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5B675F">Díj ezen az alkalmon</span>
+          <span style="font-size: 14px; color: #5B675F">Csak kivételes esetben tér el az alkalom díjától.</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{aFeeOpts}}" as="o" hint-placeholder-count="3">
+            <button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 60px; border-radius: 14px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; text-align: center; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-weight: 600; font-size: 15px">{{o.label}}</span>
+              <span style="font-size: 13px">{{o.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{aHasNote}}" hint-placeholder-val="{{ false }}">
+        <div style="background: #F2F4F1; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #3A463F">Megjegyzés: {{aNote}}</div>
+      </sc-if>
+
+      <div style="display: flex; gap: 10px; align-items: center">
+        <button class="btn" onClick="{{removeAtt}}" style="min-height: 52px; padding: 0 12px; color: #A9500F; font-weight: 600; font-size: 15px">Nem volt ott</button>
+        <button class="btn" onClick="{{closeSheet}}" style="flex: 1; min-height: 52px; border-radius: 14px; background: #1B6B3F; color: #FFFFFF; font-weight: 600; font-size: 16px; text-align: center">Kész</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- Alkalom díja -->
+    <sc-if value="{{sheetFee}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="overflow-y: auto; padding: 6px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Alkalom díja</span>
+        <span style="font-size: 15px; color: #5B675F">{{sTitle}} · {{sCountText}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{feeOpts}}" as="o" hint-placeholder-count="3">
+          <button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 64px; border-radius: 14px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; text-align: center; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px">{{o.label}}</span>
+            <span style="font-size: 13px">{{o.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5B675F">Különleges alkalom oka</span>
+        <input type="text" placeholder="pl. teremfoci, évzáró meccs" value="{{specialText}}" onChange="{{onSpecialChange}}" style="border: 1px solid #CBD3CC; border-radius: 14px; padding: 0 16px; min-height: 52px; font: inherit; font-size: 16px; color: #142019; outline: none; box-sizing: border-box; width: 100%">
+      </label>
+      <p style="margin: 0; font-size: 14px; color: #5B675F">Az új díj minden résztvevő elvárt összegét módosítja ezen az alkalmon. A már rögzített befizetések nem változnak.</p>
+      <button class="btn" onClick="{{closeSheet}}" style="width: 100%; min-height: 52px; border-radius: 14px; background: #1B6B3F; color: #FFFFFF; font-weight: 600; font-size: 16px; text-align: center">Kész</button>
+    </div>
+    </sc-if>
+
+    <!-- Facebook névsor import -->
+    <sc-if value="{{sheetImport}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="overflow-y: auto; padding: 6px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Névsor a Facebook-eseményből</span>
+        <span style="font-size: 15px; color: #5B675F">{{sTitle}}</span>
+      </div>
+
+      <ol style="margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #3A463F">
+        <li>Nyisd meg az eseményt, majd a résztvevők listáját</li>
+        <li>Jelöld ki és másold ki az „Ott lesz” neveket</li>
+        <li>Illeszd be ide – a párosítás automatikus</li>
+      </ol>
+
+      <div style="display: flex; gap: 8px">
+        <button class="btn" onClick="{{pasteSample}}" style="flex: 1; min-height: 48px; border-radius: 12px; background: #E3F0E7; color: #1B6B3F; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4V2.5h6V4"></path></svg>
+          Beillesztés vágólapról
+        </button>
+        <button class="btn" onClick="{{clearPaste}}" disabled="{{pasteEmpty}}" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #CBD3CC; background: #FFFFFF; font-weight: 600; font-size: 15px">Törlés</button>
+      </div>
+
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5B675F">Beillesztett szöveg</span>
+        <textarea rows="4" placeholder="Ide kerül a kimásolt névsor…" value="{{pasteText}}" onChange="{{onPasteChange}}" style="border: 1px solid #CBD3CC; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 15px; color: #142019; resize: none; outline: none; box-sizing: border-box; width: 100%; line-height: 1.4"></textarea>
+      </label>
+
+      <sc-if value="{{hasParsed}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <span style="font-size: 13px; font-weight: 700; color: #1B6B3F; background: #E3F0E7; border-radius: 999px; padding: 4px 10px">{{matchText}}</span>
+          <sc-if value="{{hasFuzzy}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #A9500F; background: #FBEADB; border-radius: 999px; padding: 4px 10px">{{fuzzyText}}</span></sc-if>
+          <sc-if value="{{hasNew}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #2457A6; background: #E4ECF8; border-radius: 999px; padding: 4px 10px">{{newText}}</span></sc-if>
+        </div>
+        <sc-if value="{{hasSkipped}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; color: #5B675F">{{skippedText}}</span>
+        </sc-if>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{parsed}}" as="p" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid #EEF1EE">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.fbName}}</span>
+                <span style="font-size: 13px; color: {{p.detailColor}}">{{p.detail}}</span>
+              </span>
+              <button class="btn" onClick="{{p.toggle}}" disabled="{{p.locked}}" aria-pressed="{{p.included}}" style="min-height: 40px; min-width: 96px; padding: 0 12px; border-radius: 999px; border: 2px solid {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; font-size: 13px; font-weight: 700; text-align: center; flex-shrink: 0">{{p.btnLabel}}</button>
+            </div>
+          </sc-for>
+        </div>
+        <button class="btn" onClick="{{doImport}}" disabled="{{importDisabled}}" style="width: 100%; min-height: 54px; border-radius: 14px; background: #1B6B3F; color: #FFFFFF; font-weight: 600; font-size: 16px; text-align: center; margin-top: 4px">{{importLabel}}</button>
+      </div>
+      </sc-if>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ ÉRTESÍTÉS ============ -->
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 90px; z-index: 30; background: #142019; color: #FFFFFF; border-radius: 14px; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; box-shadow: 0 8px 24px rgba(0,0,0,0.25)">
+    <span style="flex: 1; font-size: 15px; font-weight: 500">{{toastMsg}}</span>
+    <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}">
+      <button class="btn" onClick="{{undo}}" style="color: #B9F07A; font-weight: 700; font-size: 15px; padding: 0 10px; min-height: 44px">Visszavonás</button>
+    </sc-if>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.seedState();
+    this.scrollEl = null;
+    this.toastTimer = null;
+    var self = this;
+    this.scrollRefFn = function (el) { self.scrollEl = el; };
+  }
+
+  seedState() {
+    var names = ['Kovács Bence', 'Nagy Dániel', 'Tóth Gergő', 'Szabó Márton', 'Horváth Ádám', 'Varga Levente', 'Kiss Balázs', 'Molnár Zsolt', 'Farkas Péter', 'Balogh Tamás', 'Papp Norbert', 'Takács Krisztián', 'Juhász Attila', 'Lakatos Roland', 'Mészáros Csaba', 'Oláh Dávid'];
+    var players = names.map(function (n, i) { return { id: 'p' + (i + 1), name: n }; });
+    var a = function (n, paid, custom, note) { return { pid: 'p' + n, paid: paid, custom: custom == null ? null : custom, note: note || '', method: paid ? (n % 3 === 0 ? 'revolut' : 'cash') : null }; };
+    var sessions = [
+      { id: 's1', day: '24', mon: 'szept.', title: 'szept. 24., csütörtök', short: '09.24', time: '19:00–20:30', fee: null, special: '', upcoming: false,
+        att: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return a(n, 2000); }) },
+      { id: 's2', day: '1', mon: 'okt.', title: 'okt. 1., csütörtök', short: '10.01', time: '19:00–20:30', fee: null, special: '', upcoming: false,
+        att: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (n) { return a(n, n === 12 ? null : 2000); }) },
+      { id: 's3', day: '8', mon: 'okt.', title: 'okt. 8., csütörtök', short: '10.08', time: '19:00–20:30', fee: 2500, special: 'teremfoci, drágább csarnok', upcoming: false,
+        att: [1, 2, 3, 4, 5, 7, 8, 9, 13, 15].map(function (n) { return a(n, n === 9 ? 2000 : 2500); }) },
+      { id: 's4', day: '15', mon: 'okt.', title: 'okt. 15., csütörtök', short: '10.15', time: '19:00–20:30', fee: null, special: '', upcoming: false,
+        att: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 16].map(function (n) {
+          if (n === 16) return a(16, 1000, 1000, 'csak a második félidőre ért oda');
+          return a(n, (n === 12 || n === 14) ? null : 2000);
+        }) },
+      { id: 's5', day: '22', mon: 'okt.', title: 'okt. 22., csütörtök', short: '10.22', time: '19:00–20:30', fee: null, special: '', upcoming: false,
+        att: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16].map(function (n) { return a(n, [6, 10, 11, 13, 16].indexOf(n) >= 0 ? null : 2000); }) },
+      { id: 's6', day: '29', mon: 'okt.', title: 'okt. 29., csütörtök', short: '10.29', time: '19:00–20:30', fee: null, special: '', upcoming: true, att: [] }
+    ];
+    return { players: players, sessions: sessions, baseFee: 2000, screen: 'home', sid: null, sheet: null, sheetPid: null, filter: 'all', pasteText: '', importSel: {}, toast: null, undo: null };
+  }
+
+  sampleText() {
+    return 'Ott lesz · 13\nKovács Bence\nSzervező\nGergő Tóth\nSzabó Márton\nHorváth Ádám\nVarga Levente\nDani Nagy\nKiss Balázs\nMolnár Zsolt\nFarkas Péter\nPapp Norbert\nJuhász Attila\nSimon Ákos\nLakatos Roland\n\nÉrdekel · 3\nBalogh Tamás\nOláh Dávid\nMészáros Csaba';
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState && (prevState.screen !== this.state.screen || prevState.sid !== this.state.sid) && this.scrollEl) {
+      this.scrollEl.scrollTop = 0;
+    }
+  }
+
+  componentWillUnmount() { clearTimeout(this.toastTimer); }
+
+  fee(s) { return s.fee != null ? s.fee : this.state.baseFee; }
+  expOf(s, a) { return a.custom != null ? a.custom : this.fee(s); }
+  statusOf(s, a) {
+    var e = this.expOf(s, a), p = a.paid || 0;
+    if (e === 0 && p === 0) return 'free';
+    if (p >= e) return 'paid';
+    if (p > 0) return 'partial';
+    return 'unpaid';
+  }
+  money(n) {
+    var neg = n < 0;
+    var s = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (neg ? '−' : '') + s + ' Ft';
+  }
+  signed(n) {
+    if (n === 0) return '0 Ft';
+    return (n > 0 ? '+' : '−') + this.money(Math.abs(n));
+  }
+  norm(t) {
+    return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z\s-]/g, ' ').trim().split(/\s+/).filter(function (x) { return x.length > 0; });
+  }
+
+  flash(msg, undo) {
+    var self = this;
+    clearTimeout(this.toastTimer);
+    this.setState({ toast: msg, undo: undo || null });
+    this.toastTimer = setTimeout(function () { self.setState({ toast: null, undo: null }); }, undo ? 4500 : 2600);
+  }
+
+  patchSession(sid, fn) {
+    var ss = this.state.sessions.map(function (s) { return s.id === sid ? fn(s) : s; });
+    this.setState({ sessions: ss });
+  }
+  patchAtt(sid, pid, patch) {
+    this.patchSession(sid, function (s) {
+      return Object.assign({}, s, { att: s.att.map(function (x) { return x.pid === pid ? Object.assign({}, x, patch) : x; }) });
+    });
+  }
+
+  parse(text) {
+    var self = this, players = this.state.players, seen = {}, out = [], take = true, skipped = 0;
+    String(text || '').split(/\r?\n/).forEach(function (raw) {
+      var line = raw.replace(/\s+/g, ' ').trim();
+      if (!line) return;
+      var low = line.toLowerCase();
+      if (/^(ott lesz|going|résztvevők|résztvesz)/.test(low)) { take = true; return; }
+      if (/^(érdekel|interested|meghívott|invited|nem megy|can't go)/.test(low)) { take = false; return; }
+      if (/\d/.test(line) || /(szervező|host|házigazda)/.test(low)) return;
+      var tk = self.norm(line);
+      if (tk.length < 2) return;
+      if (!take) { skipped++; return; }
+      var key = tk.slice().sort().join(' ');
+      if (seen[key]) return;
+      seen[key] = true;
+      var hit = null, kind = 'new', i, j, x, y;
+      for (i = 0; i < players.length && !hit; i++) {
+        if (self.norm(players[i].name).sort().join(' ') === key) { hit = players[i]; kind = 'match'; }
+      }
+      if (!hit && tk.length === 2) {
+        for (j = 0; j < players.length && !hit; j++) {
+          var q = self.norm(players[j].name);
+          if (q.length !== 2) continue;
+          for (x = 0; x < 2 && !hit; x++) {
+            for (y = 0; y < 2 && !hit; y++) {
+              if (tk[x] === q[y]) {
+                var o1 = tk[1 - x], o2 = q[1 - y];
+                if (o1.length >= 3 && o2.length >= 3 && o1.slice(0, 3) === o2.slice(0, 3)) { hit = players[j]; kind = 'fuzzy'; }
+              }
+            }
+          }
+        }
+      }
+      out.push({ key: key, fbName: line, kind: kind, player: hit });
+    });
+    return { rows: out, skipped: skipped };
+  }
+
+  isIncluded(r, sel) {
+    if (sel[r.key] != null) return sel[r.key];
+    return r.kind !== 'fuzzy';
+  }
+
+  doImportRows(rows) {
+    var self = this, st = this.state, sid = st.sid;
+    var cur = st.sessions.filter(function (s) { return s.id === sid; })[0];
+    if (!cur) return;
+    var players = st.players.slice(), have = {}, att = cur.att.slice(), added = 0, newP = 0;
+    cur.att.forEach(function (a) { have[a.pid] = true; });
+    rows.forEach(function (r) {
+      if (!self.isIncluded(r, st.importSel)) return;
+      var pid;
+      if (r.player) { pid = r.player.id; }
+      else { pid = 'p' + (players.length + 1); players.push({ id: pid, name: r.fbName }); newP++; }
+      if (!have[pid]) { att.push({ pid: pid, paid: null, custom: null, note: '', method: null }); have[pid] = true; added++; }
+    });
+    var ss = st.sessions.map(function (s) { return s.id === sid ? Object.assign({}, s, { att: att }) : s; });
+    this.setState({ players: players, sessions: ss, sheet: null, pasteText: '', importSel: {} });
+    this.flash(added + ' résztvevő hozzáadva' + (newP ? ' · ' + newP + ' új játékos' : ''));
+  }
+
+  renderVals() {
+    var self = this, st = this.state;
+    var G = '#1B6B3F', GS = '#E3F0E7', O = '#A9500F', OS = '#FBEADB', OR = '#D9772F', M = '#5B675F', LN = '#CBD3CC', INK = '#142019', B = '#2457A6', BS = '#E4ECF8', W = '#FFFFFF';
+    var pmap = {};
+    st.players.forEach(function (p) { pmap[p.id] = p; });
+    var ini = function (n) { return n.split(' ').map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase(); };
+    var shortDate = function (s) { return s.mon + ' ' + s.day + '.'; };
+    var agg = function (s) {
+      var e = 0, p = 0, paidN = 0, dueN = 0, cash = 0, rev = 0, cashN = 0, revN = 0;
+      s.att.forEach(function (a) {
+        var stt = self.statusOf(s, a), amt = a.paid || 0;
+        e += self.expOf(s, a); p += amt;
+        if (stt === 'paid' || stt === 'free') paidN++; else dueN++;
+        if (amt > 0 && a.method === 'revolut') { rev += amt; revN++; }
+        else if (amt > 0 && a.method === 'cash') { cash += amt; cashN++; }
+      });
+      return { exp: e, paid: p, diff: p - e, paidN: paidN, dueN: dueN, n: s.att.length, cash: cash, rev: rev, cashN: cashN, revN: revN };
+    };
+    var openSession = function (sid) { return function () { self.setState({ screen: 'session', sid: sid, filter: 'all', sheet: null }); }; };
+    var chip = function (on, tone) {
+      if (!on) return { border: '#E1E6E1', bg: W, fg: INK };
+      if (tone === 'o') return { border: OR, bg: OS, fg: O };
+      if (tone === 'b') return { border: B, bg: BS, fg: '#1C467F' };
+      return { border: G, bg: GS, fg: G };
+    };
+
+    var past = st.sessions.filter(function (s) { return !s.upcoming; });
+    var upcoming = st.sessions.filter(function (s) { return s.upcoming; })[0];
+
+    // --- szezon összesítés
+    var totExp = 0, totPaid = 0, heads = 0, totCash = 0, totRev = 0, totCashN = 0, totRevN = 0;
+    past.forEach(function (s) { var g = agg(s); totExp += g.exp; totPaid += g.paid; heads += g.n; totCash += g.cash; totRev += g.rev; totCashN += g.cashN; totRevN += g.revN; });
+    var cashPct = totPaid ? Math.round(totCash / totPaid * 100) : 0, revPct = totPaid ? Math.round(totRev / totPaid * 100) : 0;
+    var totDiff = totPaid - totExp;
+    var owed = {}, owedWhere = {};
+    past.forEach(function (s) {
+      s.att.forEach(function (a) {
+        var d = self.expOf(s, a) - (a.paid || 0);
+        if (d > 0) { owed[a.pid] = (owed[a.pid] || 0) + d; (owedWhere[a.pid] = owedWhere[a.pid] || []).push(shortDate(s)); }
+      });
+    });
+    var debtorIds = Object.keys(owed).sort(function (x, y) { return (owed[y] - owed[x]) || pmap[x].name.localeCompare(pmap[y].name, 'hu'); });
+    var debtors = debtorIds.map(function (pid) {
+      return { name: pmap[pid].name, initials: ini(pmap[pid].name), owed: self.money(owed[pid]), where: owedWhere[pid].join(', ') };
+    });
+
+    // --- alkalmak listája
+    var pastList = past.slice().reverse().map(function (s) {
+      var g = agg(s), ok = g.dueN === 0 && g.diff >= 0;
+      return {
+        day: s.day, mon: s.mon, meta: 'Csütörtök · ' + g.n + ' fő', isSpecial: s.fee != null,
+        pct: g.n ? Math.round(g.paidN / g.n * 100) : 0, barColor: ok ? G : OR,
+        paidText: g.paidN + '/' + g.n + ' fizetett · ' + self.money(g.paid),
+        ok: ok, notOk: !ok, diffText: self.signed(g.diff), open: openSession(s.id)
+      };
+    });
+    var ug = agg(upcoming);
+
+    // --- aktuális alkalom
+    var cur = st.screen === 'session' ? st.sessions.filter(function (s) { return s.id === st.sid; })[0] : null;
+    if (!cur && st.sheet) cur = st.sessions.filter(function (s) { return s.id === st.sid; })[0];
+    var sv = {};
+    if (cur) {
+      var g = agg(cur), feeV = this.fee(cur);
+      var all = cur.att.slice().sort(function (x, y) { return pmap[x.pid].name.localeCompare(pmap[y.pid].name, 'hu'); }).map(function (a) {
+        var name = pmap[a.pid].name, stt = self.statusOf(cur, a), ex = self.expOf(cur, a), pd = a.paid || 0;
+        var isPaid = stt === 'paid' || stt === 'free';
+        var mth = pd > 0 ? a.method : null;
+        var mName = mth === 'revolut' ? 'Revolut' : mth === 'cash' ? 'készpénz' : '';
+        var sub;
+        if (stt === 'free') sub = 'Ingyenes ezen az alkalmon';
+        else if (stt === 'paid') sub = 'Fizetett · ' + self.money(pd) + (mName ? ' · ' + mName : '');
+        else if (stt === 'partial') sub = 'Részben · ' + self.money(pd) + ' / ' + self.money(ex) + (mName ? ' · ' + mName : '');
+        else sub = 'Hátralék · ' + self.money(ex);
+        if (a.custom != null && stt !== 'free') sub += ' · egyedi díj';
+        var look = function (m) {
+          var col = m === 'cash' ? G : B, soft = m === 'cash' ? GS : BS, on = mth === m;
+          if (on && stt === 'paid') return { bg: col, border: col, fg: W, on: true };
+          if (on && stt === 'partial') return { bg: soft, border: col, fg: col, on: true };
+          if (isPaid) return { bg: W, border: '#E1E6E1', fg: M, on: false };
+          return { bg: W, border: LN, fg: INK, on: false };
+        };
+        var pay = function (m) {
+          return function () {
+            if (stt === 'free') { self.flash('Ingyenes ezen az alkalmon'); return; }
+            if (isPaid && mth === m) { self.patchAtt(cur.id, a.pid, { paid: null, method: null }); return; }
+            if (isPaid) { self.patchAtt(cur.id, a.pid, { method: m }); return; }
+            self.patchAtt(cur.id, a.pid, { paid: ex, method: m });
+          };
+        };
+        var lc = look('cash'), lr = look('revolut');
+        return {
+          name: name, initials: ini(name), sub: sub, subColor: isPaid ? M : O,
+          avBg: isPaid ? GS : OS, avFg: isPaid ? G : O,
+          isPaid: isPaid,
+          cBg: lc.bg, cBorder: lc.border, cFg: lc.fg, cashOn: lc.on,
+          rBg: lr.bg, rBorder: lr.border, rFg: lr.fg, revOn: lr.on,
+          cashLabel: (lc.on && isPaid ? 'Készpénzes fizetés visszavonása: ' : 'Készpénzzel fizetett: ') + name,
+          revLabel: (lr.on && isPaid ? 'Revolutos fizetés visszavonása: ' : 'Revoluton fizetett: ') + name,
+          openLabel: name + ' részletei',
+          payCash: pay('cash'), payRev: pay('revolut'),
+          open: function () { self.setState({ sheet: 'att', sheetPid: a.pid }); }
+        };
+      });
+      var rows = all.filter(function (r) { return st.filter === 'all' || (st.filter === 'due' ? !r.isPaid : r.isPaid); });
+      var mkFilter = function (key, label) {
+        var on = st.filter === key;
+        return { label: label, on: on, bg: on ? W : 'transparent', fg: on ? INK : M, shadow: on ? '0 1px 3px rgba(0,0,0,0.12)' : 'none', pick: function () { self.setState({ filter: key }); } };
+      };
+      sv = {
+        sTitle: cur.title, sMeta: cur.time + ' · ' + g.n + ' fő', sFee: this.money(feeV), sCountText: g.n + ' fő',
+        sIsSpecial: cur.fee != null,
+        sSpecialLine: 'Különleges alkalom · ' + this.money(feeV) + (cur.special ? ' · ' + cur.special : ''),
+        sHasAtt: g.n > 0, sNoAtt: g.n === 0,
+        sPaid: this.money(g.paid), sExp: this.money(g.exp), sDiff: this.signed(g.diff),
+        sDiffColor: g.diff < 0 ? O : G, sDiffBg: g.diff < 0 ? OS : GS,
+        sPct: g.exp ? Math.min(100, Math.round(g.paid / g.exp * 100)) : 0,
+        sCounts: g.paidN + ' fizetett · ' + g.dueN + ' hátralék',
+        sCash: this.money(g.cash), sRev: this.money(g.rev),
+        filters: [mkFilter('all', 'Mind ' + g.n), mkFilter('due', 'Hátralék ' + g.dueN), mkFilter('paid', 'Fizetett ' + g.paidN)],
+        rows: rows, rowsEmpty: rows.length === 0 && g.n > 0,
+        rowsEmptyText: st.filter === 'due' ? 'Nincs hátralék ezen az alkalmon.' : 'Még senki nem fizetett.',
+        markAllDisabled: g.dueN === 0,
+        markAll: function () {
+          var snap = { sid: cur.id, att: cur.att };
+          self.patchSession(cur.id, function (s) {
+            return Object.assign({}, s, { att: s.att.map(function (a) { var ex = self.expOf(s, a); return (a.paid || 0) >= ex ? a : Object.assign({}, a, { paid: ex, method: a.method || 'cash' }); }) });
+          });
+          self.flash(g.dueN + ' fő készpénzzel fizetettnek jelölve', snap);
+        },
+        openImport: function () { self.setState({ sheet: 'import', pasteText: '', importSel: {} }); },
+        openFee: function () { self.setState({ sheet: 'fee' }); },
+        feeOpts: [0, 500, 1000].map(function (plus, i) {
+          var v = st.baseFee + plus, on = i === 0 ? cur.fee == null : cur.fee === v, c = chip(on, 'g');
+          return { label: self.money(v), sub: i === 0 ? 'alapdíj' : 'különleges', on: on, border: c.border, bg: c.bg, fg: c.fg,
+            pick: function () { self.patchSession(cur.id, function (s) { return Object.assign({}, s, { fee: i === 0 ? null : v }); }); } };
+        }),
+        specialText: cur.special,
+        onSpecialChange: function (e) { var v = e.target.value; self.patchSession(cur.id, function (s) { return Object.assign({}, s, { special: v }); }); }
+      };
+
+      // játékos panel
+      var att = st.sheet === 'att' ? cur.att.filter(function (x) { return x.pid === st.sheetPid; })[0] : null;
+      if (att) {
+        var ex = this.expOf(cur, att), pd = att.paid || 0, nm = pmap[att.pid].name;
+        var am = pd > 0 ? att.method : null;
+        var c1 = chip(pd === 0, 'o'), c2 = chip(am === 'cash', 'g'), c3 = chip(am === 'revolut', 'b');
+        sv.aName = nm;
+        sv.aSubtitle = cur.title + ' · elvárt ' + this.money(ex);
+        sv.aPayOpts = [
+          { label: 'Nem fizetett', on: pd === 0, border: c1.border, bg: c1.bg, fg: c1.fg, pick: function () { self.patchAtt(cur.id, att.pid, { paid: null, method: null }); } },
+          { label: 'Készpénz', on: am === 'cash', border: c2.border, bg: c2.bg, fg: c2.fg, pick: function () { self.patchAtt(cur.id, att.pid, { paid: pd > 0 ? pd : ex, method: 'cash' }); } },
+          { label: 'Revolut', on: am === 'revolut', border: c3.border, bg: c3.bg, fg: c3.fg, pick: function () { self.patchAtt(cur.id, att.pid, { paid: pd > 0 ? pd : ex, method: 'revolut' }); } }
+        ];
+        sv.aPaidValue = att.paid == null ? '' : String(att.paid);
+        sv.onPaidInput = function (e) {
+          var v = String(e.target.value).replace(/\D/g, '');
+          var n = v === '' ? null : parseInt(v, 10);
+          self.patchAtt(cur.id, att.pid, { paid: n, method: n ? (att.method || 'cash') : null });
+        };
+        var half = Math.round(feeV / 2);
+        sv.aFeeOpts = [
+          { label: 'Normál', sub: this.money(feeV), val: null },
+          { label: 'Fél díj', sub: this.money(half), val: half },
+          { label: 'Ingyenes', sub: this.money(0), val: 0 }
+        ].map(function (o) {
+          var on = att.custom === o.val, c = chip(on, 'g');
+          return { label: o.label, sub: o.sub, on: on, border: c.border, bg: c.bg, fg: c.fg, pick: function () { self.patchAtt(cur.id, att.pid, { custom: o.val }); } };
+        });
+        sv.aHasNote = !!att.note; sv.aNote = att.note;
+        sv.removeAtt = function () {
+          var snap = { sid: cur.id, att: cur.att };
+          self.patchSession(cur.id, function (s) { return Object.assign({}, s, { att: s.att.filter(function (x) { return x.pid !== att.pid; }) }); });
+          self.setState({ sheet: null });
+          self.flash(nm + ' eltávolítva', snap);
+        };
+      }
+
+      // import panel
+      if (st.sheet === 'import') {
+        var pr = this.parse(st.pasteText), have = {};
+        cur.att.forEach(function (a) { have[a.pid] = true; });
+        var mN = 0, fN = 0, nN = 0, willAdd = 0;
+        var parsed = pr.rows.map(function (r) {
+          var already = r.player && have[r.player.id];
+          var inc = self.isIncluded(r, st.importSel);
+          var detail, detailColor = M, label, border, bg, fg;
+          if (r.kind === 'match') mN++; else if (r.kind === 'fuzzy') fN++; else nN++;
+          if (already) {
+            detail = 'Már a résztvevők között'; label = 'Benne van'; border = '#E1E6E1'; bg = '#F2F4F1'; fg = M;
+          } else if (r.kind === 'match') {
+            detail = '→ ' + r.player.name; label = inc ? 'Hozzáad' : 'Kihagy';
+            border = inc ? G : LN; bg = inc ? G : W; fg = inc ? W : M;
+          } else if (r.kind === 'fuzzy') {
+            detail = 'Ő az? ' + r.player.name; detailColor = O; label = inc ? 'Igen, ő' : 'Megerősít';
+            border = inc ? G : OR; bg = inc ? G : OS; fg = inc ? W : O;
+          } else {
+            detail = 'Új játékos lesz'; detailColor = B; label = inc ? 'Felveszem' : 'Kihagy';
+            border = inc ? B : LN; bg = inc ? B : W; fg = inc ? W : M;
+          }
+          if (inc && !already) willAdd++;
+          return {
+            fbName: r.fbName, detail: detail, detailColor: detailColor, btnLabel: label, border: border, bg: bg, fg: fg,
+            included: !!inc, locked: !!already,
+            toggle: function () { var sel = Object.assign({}, self.state.importSel); sel[r.key] = !inc; self.setState({ importSel: sel }); }
+          };
+        });
+        sv.parsed = parsed;
+        sv.hasParsed = parsed.length > 0;
+        sv.matchText = mN + ' egyezik';
+        sv.hasFuzzy = fN > 0; sv.fuzzyText = fN + ' ellenőrizendő';
+        sv.hasNew = nN > 0; sv.newText = nN + ' új név';
+        sv.hasSkipped = pr.skipped > 0; sv.skippedText = 'Az „Érdekel” listán lévő ' + pr.skipped + ' név kimarad.';
+        sv.importDisabled = willAdd === 0;
+        sv.importLabel = willAdd > 0 ? willAdd + ' fő hozzáadása' : 'Nincs kit hozzáadni';
+        sv.doImport = function () { self.doImportRows(pr.rows); };
+      }
+    }
+
+    // --- összesítő
+    var maxExp = 1;
+    past.forEach(function (s) { maxExp = Math.max(maxExp, agg(s).exp); });
+    var sumRows = past.map(function (s) {
+      var g = agg(s);
+      return {
+        label: shortDate(s) + (s.fee != null ? ' ★' : ''), head: g.n + ' fő',
+        expPct: Math.round(g.exp / maxExp * 100), fillPct: g.exp ? Math.min(100, Math.round(g.paid / g.exp * 100)) : 0,
+        gapColor: g.diff < 0 ? '#F2C9A6' : '#CFE3D5',
+        amounts: self.money(g.paid) + ' / ' + self.money(g.exp) + (s.fee != null ? ' · különleges díj' : ''),
+        diffText: self.signed(g.diff), diffColor: g.diff < 0 ? O : G, open: openSession(s.id)
+      };
+    });
+
+    // --- játékosok
+    var plRows = st.players.map(function (p) {
+      var attN = 0;
+      var cells = past.map(function (s) {
+        var a = s.att.filter(function (x) { return x.pid === p.id; })[0];
+        if (!a) return { paid: false, due: false, part: false, absent: true, title: shortDate(s) + ': nem volt ott' };
+        attN++;
+        var stt = self.statusOf(s, a);
+        return { paid: stt === 'paid' || stt === 'free', due: stt === 'unpaid', part: stt === 'partial', absent: false,
+          title: shortDate(s) + ': ' + (stt === 'unpaid' ? 'hátralék' : stt === 'partial' ? 'részben fizetett' : 'fizetett') + (a.paid && a.method === 'revolut' ? ' (Revolut)' : a.paid && a.method === 'cash' ? ' (készpénz)' : '') };
+      });
+      var ow = owed[p.id] || 0;
+      return { name: p.name, attText: attN + ' alkalom', cells: cells, owed: ow, owedText: ow ? self.money(ow) : 'rendben', owedColor: ow ? O : G };
+    }).sort(function (x, y) { return (y.owed - x.owed) || x.name.localeCompare(y.name, 'hu'); });
+
+    var tab = st.screen === 'session' ? 'home' : st.screen;
+    var tabStyle = function (k) { return { color: tab === k ? G : M, bg: tab === k ? GS : 'transparent', cur: tab === k ? 'page' : 'false' }; };
+    var th = tabStyle('home'), ts = tabStyle('summary'), tp = tabStyle('players');
+
+    var base = {
+      scrollRef: this.scrollRefFn,
+      showHome: st.screen === 'home', showSession: st.screen === 'session' && !!cur,
+      showSummary: st.screen === 'summary', showPlayers: st.screen === 'players',
+      goHome: function () { self.setState({ screen: 'home', sheet: null }); },
+      goSummary: function () { self.setState({ screen: 'summary', sheet: null }); },
+      goPlayers: function () { self.setState({ screen: 'players', sheet: null }); },
+      tabHomeColor: th.color, tabHomeBg: th.bg, tabHomeCurrent: th.cur,
+      tabSumColor: ts.color, tabSumBg: ts.bg, tabSumCurrent: ts.cur,
+      tabPlColor: tp.color, tabPlBg: tp.bg, tabPlCurrent: tp.cur,
+
+      kExp: this.money(totExp), kPaid: this.money(totPaid), kDiff: this.signed(totDiff),
+      kPct: totExp ? Math.min(100, Math.round(totPaid / totExp * 100)) : 0,
+      seasonPctText: (totExp ? Math.round(totPaid / totExp * 100) : 0) + '%',
+      kDiffDarkColor: totDiff < 0 ? '#FFC79A' : '#B9F07A',
+      kDiffColor: totDiff < 0 ? O : G, kDiffBg: totDiff < 0 ? OS : GS, kDiffBorder: totDiff < 0 ? '#F2C9A6' : '#CFE3D5',
+      totCash: this.money(totCash), totRev: this.money(totRev), cashPct: cashPct, revPct: revPct,
+      cashSub: totCashN + ' befizetés · ' + cashPct + '%', revSub: totRevN + ' befizetés · ' + revPct + '%',
+      debtorsCountText: debtors.length + ' fő',
+      debtors: debtors, noDebtors: debtors.length === 0,
+      copyDebtors: function () {
+        var txt = 'Foci – tartozások:\n' + debtorIds.map(function (pid) { return '• ' + pmap[pid].name + ': ' + self.money(owed[pid]) + ' (' + owedWhere[pid].join(', ') + ')'; }).join('\n');
+        try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {}); } catch (e) {}
+        self.flash('Lista a vágólapon – mehet a csoportba');
+      },
+
+      nextTitle: upcoming.title,
+      nextMeta: upcoming.time + (ug.n ? ' · ' + ug.n + ' fő · ' + ug.paidN + ' előre fizetett' : ' · még nincs névsor'),
+      nextEmpty: ug.n === 0, nextHas: ug.n > 0,
+      openNextImport: function () { self.setState({ screen: 'session', sid: upcoming.id, filter: 'all', sheet: 'import', pasteText: '', importSel: {} }); },
+      openNext: openSession(upcoming.id),
+      pastList: pastList, pastCountText: past.length + ' alkalom',
+
+      summarySub: '2026 ősz · ' + past.length + ' alkalom · átlag ' + (past.length ? (heads / past.length).toFixed(1).replace('.', ',') : '0') + ' fő',
+      sumRows: sumRows,
+
+      playersSub: st.players.length + ' játékos · utolsó ' + past.length + ' alkalom',
+      cols: past.map(function (s) { return { label: s.short }; }),
+      plRows: plRows,
+
+      sheetOpen: !!st.sheet && !!cur,
+      sheetAtt: st.sheet === 'att', sheetFee: st.sheet === 'fee', sheetImport: st.sheet === 'import',
+      sheetLabel: st.sheet === 'att' ? 'Befizetés részletei' : st.sheet === 'fee' ? 'Alkalom díja' : 'Névsor importálása',
+      closeSheet: function () { self.setState({ sheet: null }); },
+      pasteText: st.pasteText, pasteEmpty: !st.pasteText,
+      onPasteChange: function (e) { self.setState({ pasteText: e.target.value }); },
+      pasteSample: function () { self.setState({ pasteText: self.sampleText(), importSel: {} }); },
+      clearPaste: function () { self.setState({ pasteText: '', importSel: {} }); },
+
+      toastOn: !!st.toast, toastMsg: st.toast || '', toastUndo: !!st.undo,
+      undo: function () {
+        var u = st.undo;
+        if (!u) return;
+        clearTimeout(self.toastTimer);
+        var ss = self.state.sessions.map(function (s) { return s.id === u.sid ? Object.assign({}, s, { att: u.att }) : s; });
+        self.setState({ sessions: ss, toast: null, undo: null });
+      }
+    };
+
+    var defaults = {
+      sTitle: '', sMeta: '', sFee: '', sCountText: '', sIsSpecial: false, sSpecialLine: '', sHasAtt: false, sNoAtt: false,
+      sPaid: '', sExp: '', sDiff: '', sCash: '', sRev: '', sDiffColor: G, sDiffBg: GS, sPct: 0, sCounts: '', filters: [], rows: [], rowsEmpty: false, rowsEmptyText: '',
+      markAllDisabled: true, markAll: function () {}, openImport: function () {}, openFee: function () {}, feeOpts: [], specialText: '', onSpecialChange: function () {},
+      aName: '', aSubtitle: '', aPayOpts: [], aPaidValue: '', onPaidInput: function () {}, aFeeOpts: [], aHasNote: false, aNote: '', removeAtt: function () {},
+      parsed: [], hasParsed: false, matchText: '', hasFuzzy: false, fuzzyText: '', hasNew: false, newText: '', hasSkipped: false, skippedText: '',
+      importDisabled: true, importLabel: '', doImport: function () {}
+    };
+    return Object.assign(defaults, base, sv);
+  }
+}
+</script>
+</body>
+</html>
