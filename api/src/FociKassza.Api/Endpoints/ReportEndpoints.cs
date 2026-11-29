@@ -51,7 +51,7 @@ public static class ReportEndpoints
             if (season is null) return Results.NotFound();
             var today = Clock.Today(time);
             var played = (await SeasonSessions(db, season.Id, ct)).Where(s => s.Date <= today).ToList();
-            var players = await db.Players.Where(p => p.IsActive).ToListAsync(ct);
+            var players = await db.Players.ToListAsync(ct);
 
             var rows = players.Select(p =>
             {
@@ -69,6 +69,8 @@ public static class ReportEndpoints
                 }).ToList();
                 return new TableRow(p.Id, p.Name, attended, owed, cells);
             })
+            // Hidden players stay visible while they appear in this season's sessions.
+            .Where(r => r.Attended > 0 || players.Single(p => p.Id == r.PlayerId).IsActive)
             // Debtors first, then regulars, players who never came this season last.
             .OrderByDescending(r => r.Owed).ThenByDescending(r => r.Attended > 0).ThenBy(r => r.Name, HungarianOrder)
             .ToList();

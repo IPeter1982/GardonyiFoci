@@ -94,6 +94,11 @@ All routes need a signed-in user. *Member* = admin or a player whose login an ad
 | `POST /api/sessions/{id}/mark-all-paid` | admin | "Mind készpénz"; returns `previous` for undo |
 | `POST /api/sessions/{id}/import/preview` | admin | Parse a pasted Facebook guest list: `Match` / `Fuzzy` / `New` per name |
 | `POST /api/sessions/{id}/import` | admin | Add confirmed names; creates new players and remembers confirmed spellings as aliases |
+| `POST /api/me/link` / `DELETE /api/me/link` | anyone | Claim your own name (pending until approved) / cancel |
+| `GET /api/admin/users` | admin | Logins, pending requests first |
+| `POST /api/admin/users/{id}/approve` · `/unlink` | admin | Approve or reject a name request |
+| `PUT /api/admin/users/{id}/player` · `/role` | admin | Link a login to a player; make or remove an organizer (one must remain) |
+| `GET/POST /api/admin/players`, `PUT /api/admin/players/{id}` | admin | Roster: add, rename (old name kept as alias), hide |
 | `GET /api/summary` | member | Season totals, cash/Revolut split, per-session rows, debtors |
 | `GET /api/players/table` | member | Player × session status table with debts |
 
@@ -103,5 +108,5 @@ All routes need a signed-in user. *Member* = admin or a player whose login an ad
 2. ✅ Sessions, attendance and payments API (fee, custom fee, debts, summary) with tests
 3. ✅ Organizer screens from the design: Alkalmak, Alkalom, Összesítő, Játékosok, panels, undo
 4. ✅ Facebook "Ott lesz" import with exact / fuzzy / new matching and saved aliases
-5. Player login linking (pick own name → admin approves), admin management, read-only player view
+5. ✅ Player login linking (pick own name → admin approves), admin management, read-only player view
 6. PWA install, real-phone testing

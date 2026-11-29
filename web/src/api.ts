@@ -18,7 +18,7 @@ export type Me = {
   playerName: string | null;
 };
 
-export type PlayerSummary = { id: number; name: string };
+export type PlayerSummary = { id: number; name: string; taken: boolean };
 export type Season = { id: number; name: string; baseFee: number };
 
 export type Totals = {
@@ -282,3 +282,58 @@ export const useImport = (sessionId: number) =>
       api<ImportResult>(`/api/sessions/${sessionId}/import`, { method: 'POST', body: { rows } }),
     (r) => r.session,
   );
+
+// ---- accounts and roster (phase 5)
+
+export type AdminUser = {
+  id: number;
+  email: string | null;
+  displayName: string | null;
+  role: 'Player' | 'Admin';
+  linkStatus: Me['linkStatus'];
+  playerId: number | null;
+  playerName: string | null;
+  createdAt: string;
+  lastSeenAt: string;
+};
+export type AdminPlayer = { id: number; name: string; isActive: boolean; aliases: string[]; linkedEmail: string | null };
+
+export const keysAdmin = { users: ['admin', 'users'] as const, players: ['admin', 'players'] as const };
+
+export const useAdminUsers = (enabled = true) => {
+  const api = useApi();
+  return useQuery({ queryKey: keysAdmin.users, queryFn: () => api<AdminUser[]>('/api/admin/users'), enabled });
+};
+
+export const useAdminPlayers = () => {
+  const api = useApi();
+  return useQuery({ queryKey: keysAdmin.players, queryFn: () => api<AdminPlayer[]>('/api/admin/players') });
+};
+
+/** Generic mutation that refreshes everything afterwards (account and roster changes are rare). */
+function useRefreshingMutation<V, R>(fn: (api: ReturnType<typeof useApi>, v: V) => Promise<R>) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: V) => fn(api, v), onSuccess: () => void qc.invalidateQueries() });
+}
+
+export const useLinkMe = () =>
+  useRefreshingMutation((api, playerId: number) => api<Me>('/api/me/link', { method: 'POST', body: { playerId } }));
+export const useUnlinkMe = () => useRefreshingMutation((api) => api<Me>('/api/me/link', { method: 'DELETE' }));
+
+export const useApproveUser = () =>
+  useRefreshingMutation((api, id: number) => api<AdminUser>(`/api/admin/users/${id}/approve`, { method: 'POST' }));
+export const useUnlinkUser = () =>
+  useRefreshingMutation((api, id: number) => api<AdminUser>(`/api/admin/users/${id}/unlink`, { method: 'POST' }));
+export const useSetUserPlayer = () =>
+  useRefreshingMutation((api, v: { id: number; playerId: number | null }) =>
+    api<AdminUser>(`/api/admin/users/${v.id}/player`, { method: 'PUT', body: { playerId: v.playerId } }));
+export const useSetUserRole = () =>
+  useRefreshingMutation((api, v: { id: number; role: AdminUser['role'] }) =>
+    api<AdminUser>(`/api/admin/users/${v.id}/role`, { method: 'PUT', body: { role: v.role } }));
+
+export const useAddPlayer = () =>
+  useRefreshingMutation((api, name: string) => api<AdminPlayer>('/api/admin/players', { method: 'POST', body: { name } }));
+export const useUpdatePlayer = () =>
+  useRefreshingMutation((api, v: { id: number; name: string; isActive: boolean }) =>
+    api<AdminPlayer>(`/api/admin/players/${v.id}`, { method: 'PUT', body: { name: v.name, isActive: v.isActive } }));

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMe, useUpdateSeason, type Season } from '../api';
 import { useAuth } from '../auth';
 import { SectionLabel, Sheet, SheetTitle } from '../components/Sheet';
@@ -10,6 +11,7 @@ export function SettingsSheet({ season, isAdmin, onClose }: { season: Season; is
   const { logout } = useAuth();
   const update = useUpdateSeason();
   const flash = useToast();
+  const nav = useNavigate();
   const [name, setName] = useState(season.name);
   const [fee, setFee] = useState(String(season.baseFee));
 
@@ -59,6 +61,12 @@ export function SettingsSheet({ season, isAdmin, onClose }: { season: Season; is
         <span className="muted">Alapdíj: {money(season.baseFee)} alkalmanként.</span>
       )}
 
+      {isAdmin && (
+        <div className="grid-2">
+          <button className="btn secondary-btn" onClick={() => nav('/fiokok')}>Fiókok</button>
+          <button className="btn secondary-btn" onClick={() => nav('/jatekosok/szerkesztes')}>Névsor</button>
+        </div>
+      )}
       <button className="btn secondary-btn" onClick={logout}>Kijelentkezés</button>
     </Sheet>
   );

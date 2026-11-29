@@ -1,20 +1,29 @@
+import { useNavigate } from 'react-router-dom';
 import { usePlayerTable } from '../api';
 import { ErrorBox, Loading } from '../components/Common';
 import { money, shortDate, tinyDate } from '../format';
 
 const statusText = { Paid: 'fizetett', Free: 'ingyenes', Partial: 'részben fizetett', Unpaid: 'hátralék', Absent: 'nem volt ott' } as const;
 
-export function PlayersPage() {
+export function PlayersPage({ isAdmin, myPlayerId }: { isAdmin: boolean; myPlayerId: number | null }) {
   const q = usePlayerTable();
+  const nav = useNavigate();
   if (q.error) return <div className="page"><ErrorBox error={q.error} /></div>;
   if (!q.data) return <Loading />;
   const { columns, rows } = q.data;
 
   return (
     <div className="page" style={{ gap: 14 }}>
-      <div className="stack-2">
-        <h1 className="page-title">Játékosok</h1>
-        <span className="page-sub">{rows.length} játékos · {columns.length} alkalom</span>
+      <div className="row-between" style={{ alignItems: 'flex-end', gap: 8 }}>
+        <div className="stack-2">
+          <h1 className="page-title">Játékosok</h1>
+          <span className="page-sub">{rows.length} játékos · {columns.length} alkalom</span>
+        </div>
+        {isAdmin && (
+          <button className="btn small-btn" style={{ background: 'var(--green-soft)', color: 'var(--green)' }} onClick={() => nav('/jatekosok/szerkesztes')}>
+            Szerkesztés
+          </button>
+        )}
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 13 }} className="muted">
@@ -36,7 +45,7 @@ export function PlayersPage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.playerId}>
+                <tr key={r.playerId} className={r.playerId === myPlayerId ? 'me-row' : undefined}>
                   <td className="sticky-col">
                     <span className="ellipsis" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{r.name}</span>
                     <span className="muted" style={{ fontSize: 12 }}>{r.attended} alkalom</span>

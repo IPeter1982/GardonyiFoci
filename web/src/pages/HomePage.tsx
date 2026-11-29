@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSessions, useSummary, type SessionListItem } from '../api';
+import { useAdminUsers, useSessions, useSummary, type Me, type SessionListItem } from '../api';
 import { Bar, ErrorBox, Loading } from '../components/Common';
 import { BallIcon, ChevronIcon, DownloadIcon, GearIcon, PlusIcon } from '../icons';
-import { dayOf, longDate, money, monthOf, pct, signed, timeRange, weekdayOf } from '../format';
+import { dayOf, initials, longDate, money, monthOf, pct, shortDate, signed, timeRange, weekdayOf } from '../format';
 import { NewSessionSheet } from '../sheets/NewSessionSheet';
 import { SettingsSheet } from '../sheets/SettingsSheet';
 
-export function HomePage({ isAdmin }: { isAdmin: boolean }) {
+export function HomePage({ me, isAdmin }: { me: Me; isAdmin: boolean }) {
   const sessions = useSessions();
+  const users = useAdminUsers(isAdmin);
+  const pendingCount = users.data?.filter((u) => u.linkStatus === 'Pending').length ?? 0;
   const summary = useSummary();
   const nav = useNavigate();
   const [sheet, setSheet] = useState<'new' | 'settings' | null>(null);
@@ -36,6 +38,15 @@ export function HomePage({ isAdmin }: { isAdmin: boolean }) {
           <GearIcon />
         </button>
       </header>
+
+      {pendingCount > 0 && (
+        <button className="btn pending-banner" onClick={() => nav('/fiokok')}>
+          <span style={{ flex: 1 }}>{pendingCount} játékos jóváhagyásra vár</span>
+          <ChevronIcon />
+        </button>
+      )}
+
+      {me.playerId !== null && sum && <MyBalance name={me.playerName ?? ''} owed={sum.debtors.find((d) => d.playerId === me.playerId)} />}
 
       <button className="btn season-card" aria-label="Szezon összesítő megnyitása" onClick={() => nav('/osszesito')}>
         <span className="row-between">
@@ -129,6 +140,19 @@ export function HomePage({ isAdmin }: { isAdmin: boolean }) {
       )}
       {sheet === 'settings' && <SettingsSheet season={season} isAdmin={isAdmin} onClose={() => setSheet(null)} />}
     </div>
+  );
+}
+
+function MyBalance({ name, owed }: { name: string; owed?: { owed: number; dates: string[] } }) {
+  return (
+    <section className="card me-card" style={{ flexDirection: 'row', padding: '12px 16px' }} aria-label="Saját egyenleg">
+      <span className={'avatar' + (owed ? ' avatar-due' : '')} style={{ width: 40, height: 40 }}>{initials(name)}</span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span className="muted" style={{ fontSize: 13 }}>Saját egyenleged</span>
+        <span style={{ fontWeight: 600, fontSize: 15 }}>{owed ? `Tartozás: ${owed.dates.map(shortDate).join(', ')}` : 'Minden rendezve'}</span>
+      </span>
+      <span className="display" style={{ fontSize: 22, color: owed ? 'var(--orange)' : 'var(--green)' }}>{owed ? money(owed.owed) : '✓'}</span>
+    </section>
   );
 }
 

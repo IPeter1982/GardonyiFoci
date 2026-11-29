@@ -67,6 +67,7 @@ app.MapMeEndpoints();
 app.MapSessionEndpoints();
 app.MapReportEndpoints();
 app.MapImportEndpoints();
+app.MapAdminEndpoints();
 
 app.Run();
 

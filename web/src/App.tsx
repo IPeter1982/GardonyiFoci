@@ -7,7 +7,9 @@ import { BottomNav } from './components/BottomNav';
 import { ErrorBox } from './components/Common';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { AccountsPage } from './pages/AccountsPage';
 import { PendingPage } from './pages/PendingPage';
+import { RosterPage } from './pages/RosterPage';
 import { PlayersPage } from './pages/PlayersPage';
 import { SessionPage } from './pages/SessionPage';
 import { SummaryPage } from './pages/SummaryPage';
@@ -44,10 +46,12 @@ function SignedIn() {
     <div className="app">
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<HomePage isAdmin={isAdmin} />} />
+        <Route path="/" element={<HomePage me={me.data} isAdmin={isAdmin} />} />
         <Route path="/alkalom/:id" element={<SessionPage isAdmin={isAdmin} />} />
         <Route path="/osszesito" element={<SummaryPage />} />
-        <Route path="/jatekosok" element={<PlayersPage />} />
+        <Route path="/jatekosok" element={<PlayersPage isAdmin={isAdmin} myPlayerId={me.data.playerId} />} />
+        {isAdmin && <Route path="/fiokok" element={<AccountsPage />} />}
+        {isAdmin && <Route path="/jatekosok/szerkesztes" element={<RosterPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />
