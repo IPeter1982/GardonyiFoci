@@ -1,3 +1,4 @@
+using FociKassza.Api.Auth;
 using FociKassza.Api.Data;
 using FociKassza.Api.Endpoints;
 using FociKassza.Api.Seed;
@@ -22,6 +23,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         o.Audience = auth0Audience;
         o.MapInboundClaims = true;
     });
+var devAuth = builder.Environment.IsDevelopment() && config.GetValue<bool>("Dev:FakeAuth");
+if (devAuth)
+{
+    builder.Services.AddAuthentication(o =>
+        {
+            o.DefaultScheme = DevAuthHandler.Scheme;
+            o.DefaultAuthenticateScheme = DevAuthHandler.Scheme;
+            o.DefaultChallengeScheme = DevAuthHandler.Scheme;
+        })
+        .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevAuthHandler>(DevAuthHandler.Scheme, _ => { });
+}
 builder.Services.AddAuthorization();
 
 var origins = (config["Cors:Origins"] ?? "http://localhost:5173")
@@ -44,6 +56,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
+if (devAuth) app.Logger.LogWarning("Dev:FakeAuth is ON - anyone can sign in with an X-Dev-User header. Development only.");
 
 app.UseCors();
 app.UseAuthentication();

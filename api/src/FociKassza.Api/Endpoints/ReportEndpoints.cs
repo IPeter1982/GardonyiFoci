@@ -69,7 +69,8 @@ public static class ReportEndpoints
                 }).ToList();
                 return new TableRow(p.Id, p.Name, attended, owed, cells);
             })
-            .OrderByDescending(r => r.Owed).ThenBy(r => r.Name, HungarianOrder)
+            // Debtors first, then regulars, players who never came this season last.
+            .OrderByDescending(r => r.Owed).ThenByDescending(r => r.Attended > 0).ThenBy(r => r.Name, HungarianOrder)
             .ToList();
 
             return Results.Ok(new PlayerTableResponse(played.Select(s => new TableColumn(s.Id, s.Date)).ToList(), rows));

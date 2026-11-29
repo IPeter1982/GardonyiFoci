@@ -33,6 +33,8 @@ npm install
 npm run dev
 ```
 
+**Without Auth0 (local only):** run the API with `Dev__FakeAuth=true` (Development environment only) and the web with `VITE_DEV_AUTH=1` in `.env.local`. The login screen then asks for an email; emails in `Admin:Emails` become admins. This switch is ignored outside Development.
+
 Tests: `cd api && dotnet test`. The API integration tests run only when `FOCIKASSZA_TEST_DB` is set to a Postgres connection string (e.g. `Host=localhost;Username=postgres;Password=postgres;Database=postgres`); each run creates and drops its own database. Web build check: `cd web && npm run build && npm run lint`.
 
 ## Auth0 setup
@@ -97,7 +99,7 @@ All routes need a signed-in user. *Member* = admin or a player whose login an ad
 
 1. ✅ Skeleton: API + DB + roster seed, Auth0 login, mobile shell with bottom menu, Railway config
 2. ✅ Sessions, attendance and payments API (fee, custom fee, debts, summary) with tests
-3. Organizer screens from the design: Alkalmak, Alkalom, Összesítő, Játékosok, panels, undo
+3. ✅ Organizer screens from the design: Alkalmak, Alkalom, Összesítő, Játékosok, panels, undo
 4. Facebook "Ott lesz" import with exact / fuzzy / new matching and saved aliases
 5. Player login linking (pick own name → admin approves), admin management, read-only player view
 6. PWA install, real-phone testing

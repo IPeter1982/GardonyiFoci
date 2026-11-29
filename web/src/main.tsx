@@ -1,10 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Auth0Provider } from '@auth0/auth0-react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
-import { config, isConfigured } from './config';
+import { ApiError } from './api';
+import { AuthProvider } from './auth';
+import { ToastProvider } from './components/Toast';
+import { isConfigured } from './config';
 import './index.css';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    // Don't retry 4xx (not allowed, not found); retry network/5xx twice.
+    queries: { staleTime: 15_000, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status < 500) },
+  },
+});
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -12,27 +22,21 @@ if (!isConfigured) {
   root.render(
     <div className="setup-missing">
       <h1>Focikassza</h1>
-      <p>Hiányzó beállítás: VITE_AUTH0_DOMAIN, VITE_AUTH0_CLIENT_ID, VITE_API_URL.</p>
+      <p>Hiányzó beállítás: VITE_API_URL és VITE_AUTH0_DOMAIN / VITE_AUTH0_CLIENT_ID (vagy VITE_DEV_AUTH=1).</p>
     </div>,
   );
 } else {
   root.render(
     <StrictMode>
-      <Auth0Provider
-        domain={config.auth0Domain}
-        clientId={config.auth0ClientId}
-        authorizationParams={{
-          redirect_uri: window.location.origin,
-          audience: config.auth0Audience || undefined,
-        }}
-        // Keeps players signed in on mobile, where third-party cookies are blocked.
-        cacheLocation="localstorage"
-        useRefreshTokens
-      >
-        <HashRouter>
-          <App />
-        </HashRouter>
-      </Auth0Provider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <ToastProvider>
+            <HashRouter>
+              <App />
+            </HashRouter>
+          </ToastProvider>
+        </QueryClientProvider>
+      </AuthProvider>
     </StrictMode>,
   );
 }
